@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="160" height="160">
+  <g stroke="#1B2230" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- cream overshirt -->
+    <path d="M12 80 C13 67 23 61.5 40 61.5 C57 61.5 67 67 68 80 Z" fill="#F2EAD6"/>
+    <!-- white tee -->
+    <path d="M30 62 C32 70 48 70 50 62 L50 80 L30 80 Z" fill="#FFFFFF"/>
+    <path d="M32.5 62.5 C34.5 67.5 45.5 67.5 47.5 62.5" fill="none" stroke-width="1.1"/>
+    <!-- open collar -->
+    <path d="M29 61.5 L24 66 L30 72 L31.5 64 Z" fill="#F2EAD6"/>
+    <path d="M51 61.5 L56 66 L50 72 L48.5 64 Z" fill="#F2EAD6"/>
+    <path d="M30 72 L30 80 M50 72 L50 80" fill="none" stroke-width="1.2"/>
+    <circle cx="53" cy="75.5" r="0.9" fill="#FFFFFF" stroke-width="0.8"/>
+    <!-- neck -->
+    <path d="M35 55 L35 62.5 C37.5 65 42.5 65 45 62.5 L45 55 Z" fill="#F3D3BC"/>
+    <!-- ears -->
+    <ellipse cx="23.2" cy="42" rx="3.2" ry="4.4" fill="#F3D3BC"/>
+    <ellipse cx="56.8" cy="42" rx="3.2" ry="4.4" fill="#F3D3BC"/>
+    <!-- round face -->
+    <path d="M24.5 39 C24.5 27 31 22 40 22 C49 22 55.5 27 55.5 39 C55.5 51.5 49 58.5 40 58.5 C31 58.5 24.5 51.5 24.5 39 Z" fill="#F6DCC8"/>
+    <!-- hair: volume + side-swept fringe -->
+    <path d="M22.6 42 C19 31 21 19.5 29.5 15 C32 12.2 36 11.2 40 11.6 C44.5 10.8 49.5 12 53 15 C59.5 19.5 61 29 57.4 42
+             C56.8 38 56 34.6 54.6 32.2
+             C53.5 30.4 51.5 29.6 49.5 29.8
+             C46.5 31.5 44.5 34.5 42.2 35.8
+             C42.8 33.6 42.6 32.2 42 31.2
+             C39.5 34.2 36.5 36.2 32.8 36.6
+             C34 35.4 34.6 34 34.6 32.8
+             C32 35 29 36.2 26.4 36.4
+             C25.6 38 25.1 40 24.8 42 Z" fill="#1F1C1E"/>
+  </g>
+  <!-- soft hair shine -->
+  <path d="M33 17.5 C38 15.6 45 15.8 49.5 18.2" fill="none" stroke="#5A5356" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M51 24 C48 25.5 45.5 28 44 30.5" fill="none" stroke="#3E383B" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M43 22.5 C40 25 37.5 28.5 36 31.5" fill="none" stroke="#3E383B" stroke-width="0.8" stroke-linecap="round"/>
+  <!-- brows (peek under fringe) -->
+  <path d="M29.8 37.3 Q32.5 36.4 35.2 37.1" fill="none" stroke="#1F1C1E" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M44.8 37.1 Q47.5 36.4 50.2 37.3" fill="none" stroke="#1F1C1E" stroke-width="1.3" stroke-linecap="round"/>
+  <!-- eyes -->
+  <ellipse cx="32.6" cy="41.2" rx="1.35" ry="1.6" fill="#1B2230"/>
+  <ellipse cx="47.4" cy="41.2" rx="1.35" ry="1.6" fill="#1B2230"/>
+  <circle cx="33.1" cy="40.6" r="0.45" fill="#fff"/><circle cx="47.9" cy="40.6" r="0.45" fill="#fff"/>
+  <!-- round thin rose-gold glasses -->
+  <g fill="none" stroke="#8C5A48" stroke-width="1.3" stroke-linecap="round">
+    <circle cx="32.5" cy="41.3" r="6.4"/>
+    <circle cx="47.5" cy="41.3" r="6.4"/>
+    <path d="M38.9 40.6 Q40 39.3 41.1 40.6"/>
+    <path d="M26.1 40.4 L24.4 39.8 M53.9 40.4 L55.6 39.8"/>
+  </g>
+  <!-- nose -->
+  <path d="M40.6 45 Q41.8 48 40 48.4" fill="none" stroke="#C99A82" stroke-width="1.1" stroke-linecap="round"/>
+  <!-- blush -->
+  <ellipse cx="29.5" cy="49.5" rx="2.6" ry="1.3" fill="#F2A9A0" opacity=".45"/>
+  <ellipse cx="50.5" cy="49.5" rx="2.6" ry="1.3" fill="#F2A9A0" opacity=".45"/>
+  <!-- soft closed smile -->
+  <path d="M36.8 51.6 Q40 53.9 43.2 51.6" fill="#D98C86" stroke="#1B2230" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
