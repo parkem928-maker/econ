@@ -260,3 +260,57 @@ footer span{font-family:'Nanum Myeongjo',serif;font-style:italic}
  .top nav::-webkit-scrollbar{display:none}
  .lesson,.midh{scroll-margin-top:96px}
 }
+/* ===== games ===== */
+.card.play{max-width:640px;border-color:var(--blue)}
+.games h1{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:34px;margin:0}
+.games .lead{color:var(--sub)}
+.gtabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.gtabs button,.games button{font-family:inherit;font-size:15px;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;padding:8px 14px;color:var(--ink)}
+.gtabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.game h2{font-family:'Black Han Sans';font-weight:400;font-size:24px;margin:10px 0 4px;display:block}
+.game h2 small{font-family:'Gowun Dodum';font-size:13px;color:var(--sub);margin-left:8px}
+.game .how{color:#2E3446}
+.gbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.g1-top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pill{font-size:13px;background:var(--tint);color:var(--deep);border-radius:20px;padding:2px 12px}
+.pill.best{background:#F4F8D4;color:#6B7A10}
+.card-q{font-size:18px;font-weight:700;margin:6px 0 12px;line-height:1.6}
+.card-q.big{font-size:22px;min-height:70px;display:flex;align-items:center;justify-content:center;text-align:center}
+.g1-wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.g1svg{width:min(100%,360px);background:#FBFAF6;border-radius:10px}
+.g1svg line,.g1svg circle{transition:all .6s ease}
+.g1svg text{font-family:'Gowun Dodum',sans-serif}
+.g1-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-width:250px}
+.games button.ok{background:var(--blue);color:#fff;border-color:var(--blue)}
+.games button.no{background:#F6D5CB;border-color:#E4683F}
+.games button.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+.games button.ghost{background:transparent}
+.games button:disabled{cursor:default;opacity:.85}
+.games button.ox{font-size:18px;padding:12px 24px;min-width:140px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row.center{justify-content:center}
+.fb{min-height:24px;margin:12px 0 0;line-height:1.7}.fb .g{color:var(--blue)}.fb .r{color:#C0582E}
+.hint{margin:0 0 8px;color:var(--deep)}
+.candies{font-size:26px;min-height:38px;letter-spacing:2px}
+.games table.mini{font-size:14px;margin-top:12px;max-width:520px}
+.games table.mini tr.me td{background:#F4F8D4;font-weight:700}
+.rev{margin-top:12px;font-size:14.5px}.rev summary{cursor:pointer;color:var(--deep)}
+.sl{display:block;margin:6px 0 14px;font-weight:700}
+.sl input{display:block;width:100%;accent-color:var(--blue);margin-top:4px}
+.g4-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.ctry{background:#FBFAF6;border-radius:10px;padding:12px}
+.ctry h3{margin:0 0 8px;font-family:'Black Han Sans';font-weight:400;font-size:18px}
+.ctry h3 small{font-family:'Gowun Dodum';font-size:12px;color:var(--sub)}
+.tb{display:grid;grid-template-columns:34px 1fr 40px;align-items:center;gap:8px;margin:6px 0}
+.tb .track{position:relative;height:16px;background:#EEF2F7;border-radius:8px;overflow:visible}
+.tb .track i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;transition:width .2s}
+.tb i.up{background:var(--blue)}.tb i.eq{background:#9DB6D6}.tb i.dn{background:#E4A08A}
+.tb .track em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#5E6577}
+.tb .v{font-family:'Anton';text-align:right;color:var(--deep)}
+.ticker{display:flex;align-items:baseline;gap:10px;font-size:15px;color:var(--sub)}
+.ticker b{font-family:'Anton';font-size:34px;color:var(--ink);letter-spacing:1px}
+#g5-arrow.up{color:#C0582E}#g5-arrow.down{color:var(--blue)}
+.g6-grid{display:grid;grid-template-columns:minmax(120px,.6fr) 1.4fr;gap:12px}
+.g6-grid>div{display:flex;flex-direction:column;gap:8px}
+.g6-grid button{text-align:left;line-height:1.45}
+.g6-grid button.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--lime)}
+@media (max-width:600px){.g6-grid{grid-template-columns:1fr 1.6fr}.g6-grid button{font-size:13.5px;padding:7px 9px}}

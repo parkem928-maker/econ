@@ -13,6 +13,7 @@ GitHub Pages로 올리는 정적 사이트예요. 별도 설치 없이 파일만
 - index.html : 홈 (소개 · 참여하는 법 · 네 개의 방)
 - map.html : 안내도 (34개 소단원 전체, 학습 완료 표시)
 - unit1~4.html : 네 개의 방 (차례 · KEY WORD · 소단원 · 확인 문제 · 생각 담벼락)
+- games.html / games.js : 미니 게임 6종 (곡선을 움직여라, GDP 스피드 퀴즈, 사탕 한 개 더?, 윈윈 교역 찾기, 환율 롤러코스터, 개념 짝 맞추기)
 - econ.css / econ.js : 디자인과 기능
 - img/ : 그림
 - .nojekyll : GitHub Pages가 파일을 그대로 쓰도록 하는 빈 파일 (지우지 마세요)
