@@ -15,7 +15,7 @@ GitHub Pages로 올리는 정적 사이트예요. 별도 설치 없이 파일만
 ## 파일
 - index.html : 홈 (산등성이 장면 · 단원 바로 가기 · 전체 차례 · 놀이터 배너)
 - unit1~4.html : 단원 페이지 (차례 · KEY WORD · 소단원 · 🖐 직접 움직여 보기 · 확인 문제)
-- games.html / games.js : 게임 5종
+- games.html / games.js : 게임 5종 (무역의 시대, 뉴스 캐처, 균형점 사냥, GDP 타이쿤, 환율 트레이더)
 - lab.js : 움직이는 그래프 11개
 - motion.js : 글자 등장, 스크롤하면 구름 속으로 내려가는 효과, 스크롤 등장 효과
 - econ.css / econ.js : 디자인과 공통 기능

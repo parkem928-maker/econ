@@ -101,38 +101,110 @@ INIT.g2=function(){
 };
 
 /* =========================================================
-   3. GDP 바구니 — catch what counts
+   3. GDP 타이쿤 — build a village, put workers to work, grow GDP
    ========================================================= */
-var GDPI=[
-['🚗','국내 공장에서 만든 새 자동차',1,'국내에서 새로 생산된 최종 생산물'],['🍞','빵집이 손님에게 판 빵',1,'최종 생산물'],['🏢','올해 새로 지은 아파트',1,'올해 새로 생산된 최종 생산물'],
-['🧹','가사 도우미 서비스',1,'시장에서 거래된 서비스'],['👷','외국인 근로자가 국내 공장에서 만든 TV',1,'GDP는 ‘국내’ 기준 — 국적 상관없음'],['🚒','정부의 소방 서비스',1,'시장 가격이 없어도 정부 서비스는 비용으로 포함'],
-['💇','미용실의 커트 서비스',1,'시장에서 거래된 서비스'],['🎤','국내 콘서트 공연',1,'시장에서 거래된 서비스'],['🚢','국내 조선소가 만든 수출용 선박',1,'국내 생산 — 수출해도 포함'],
-['🌾','빵집에 판 밀가루',0,'중간재는 최종재 가격에 이미 포함 — 중복 계산 X'],['👩‍🍳','부모님의 집안 가사 노동',0,'시장에서 거래되지 않음'],['🚙','중고차 판매 대금',0,'이미 과거에 생산된 것 — 새 생산 아님'],
-['📈','주식 매입',0,'소유권 이전일 뿐, 생산이 아님'],['🏭','한국 기업의 베트남 공장 생산',0,'국외 생산 — 우리나라 GDP 아님(베트남 GDP)'],['🎰','불법 도박',0,'지하 경제는 통계에 잡히지 않음'],
-['🤝','자원봉사 활동',0,'시장에서 거래되지 않음'],['🏠','10년 전에 지은 집 매매',0,'과거 생산물 — 새 생산 아님'],['🔩','자동차 회사가 산 부품',0,'중간재 — 중복 계산 X'],['💸','정부의 기초 연금 지급',0,'이전 지출 — 생산의 대가가 아님']];
+var BLD={
+ farm:   {n:'밀 농장',  ic:'🌾',w:'🧑‍🌾',cost:0,    t:1.6,out:'wheat',  d:'밀 생산 · 중간재'},
+ mill:   {n:'제분소',   ic:'🏭',w:'👷',  cost:8000, t:2.4,inp:{wheat:2},out:'flour',d:'밀 2 → 밀가루 1 · 중간재'},
+ bakery: {n:'빵집',     ic:'🥐',w:'🧑‍🍳',cost:10000,t:2.0,inp:{flour:1},out:'bread',d:'밀가루 1 → 빵 · 최종재 9,000원'},
+ cafe:   {n:'카페',     ic:'☕',w:'🧑‍💼',cost:6000, t:3.2,out:'coffee', d:'커피 · 서비스 1,500원'},
+ factory:{n:'기계 공장',ic:'⚙️',w:'🧑‍🔧',cost:22000,t:9.0,out:'machine',d:'기계 · 투자재 → 생산성 +8%'},
+ abroad: {n:'해외 공장',ic:'🌏',w:'🧑‍💼',cost:15000,t:3.0,out:'abroad', d:'베트남 공장 소득 · GDP ✗'}};
+var P0={bread:9000,coffee:1500,machine:20000,abroad:5000};
+var TIPS={wheat:'🌾 밀은 <b>중간재</b>! 빵값에 이미 들어가니까 GDP에 따로 세지 않아요.',flour:'밀가루도 <b>중간재</b>예요. 최종 생산물인 빵이 팔릴 때 GDP에 들어가요.',
+ bread:'🥐 빵(최종 생산물) 판매 → <b>GDP ↑</b>', coffee:'☕ 서비스도 시장에서 거래되면 <b>GDP</b>에 포함!',
+ machine:'⚙️ 새로 만든 기계는 <b>투자</b>로 GDP에 포함되고, 앞으로의 생산성도 높여요.',abroad:'🌏 해외 공장 소득은 돈은 벌지만 <b>국외 생산이라 우리 GDP ✗</b> (GNI에는 포함)',
+ build:'🏗️ 새 건물을 짓는 것도 <b>건설 투자</b>라서 GDP에 포함돼요.'};
 INIT.g3=function(){
   var g=$('#g3'),stage=$('.stage',g),hud=$('.hud',g);hud.innerHTML='';
-  stage.innerHTML='<div class="gover"><h3>GDP 바구니</h3><p>하늘에서 거래가 떨어져요. 바구니를 <b>좌우로 끌어서</b> GDP에 <b>포함되는 것만</b> 담으세요!<br>(키보드 ← → 도 OK) · 45초</p><button class="go" type="button">시작!</button></div>';
+  stage.innerHTML='<div class="gover ty"><h3>GDP 타이쿤</h3><p>우리 마을의 촌장이 되어 5년 동안 <b>GDP를 우상향</b>시켜 보세요!<br>건물을 짓고 일꾼을 배치하면 자동으로 생산해요. <b>건물을 톡톡 누르면</b> 일꾼이 더 열심히 일해요.<br><small>1년 = 30초 · 해마다 GDP 결산 · 무엇이 GDP에 들어가고 안 들어갈까?</small></p><button class="go" type="button">마을 세우기 🏘️</button></div>';
   $('.go',stage).onclick=start;
+  var timer;RUN.g3=function(){clearInterval(timer)};
   function start(){
-    stage.innerHTML='<div class="basket">🧺<small>GDP</small></div>';var bk=$('.basket',stage),bx=stage.clientWidth/2,items=[],score=0,alive=true,raf,t0=performance.now(),last=0,ls=0,caught=0,wrong=0;
-    function setB(x){bx=Math.max(40,Math.min(stage.clientWidth-40,x));bk.style.left=bx+'px'}setB(bx);
-    function mv(e){var r=stage.getBoundingClientRect();setB(e.clientX-r.left)}
-    stage.addEventListener('pointerdown',mv);stage.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.buttons)mv(e)});
-    function key(e){if(e.key==='ArrowLeft'){setB(bx-40);e.preventDefault()}if(e.key==='ArrowRight'){setB(bx+40);e.preventDefault()}}document.addEventListener('keydown',key);
-    function spawn(){var it=GDPI[Math.random()*GDPI.length|0],d=document.createElement('div');d.className='gitem';d.innerHTML='<span>'+it[0]+'</span>'+it[1];var x=60+Math.random()*(stage.clientWidth-120);d.style.left=x+'px';stage.appendChild(d);items.push({el:d,x:x,y:-50,it:it,v:60+Math.random()*40})}
-    function loop(t){if(!alive)return;var dt=Math.min(50,t-(last||t))/1000;last=t;var el=(t-t0)/1000,H=stage.clientHeight;
-      if(el>45)return end();
-      if(t-ls>Math.max(650,1300-el*14)){spawn();ls=t}
-      items.slice().forEach(function(o){o.y+=o.v*(1+el/40)*dt;o.el.style.transform='translate(-50%,'+o.y+'px)';
-        if(o.y>H-90&&o.y<H-40&&Math.abs(o.x-bx)<70){items.splice(items.indexOf(o),1);o.el.remove();
-          if(o.it[2]){score+=10;caught++;toast(stage,'+10 '+o.it[3],'good')}else{score-=15;wrong++;toast(stage,'−15 '+o.it[1]+': '+o.it[3],'bad');bk.classList.add('shake');setTimeout(function(){bk.classList.remove('shake')},300)}}
-        else if(o.y>H){items.splice(items.indexOf(o),1);o.el.remove()}});
-      hud.innerHTML='<span>점수 <b>'+score+'</b></span><span>⏱ <b>'+Math.ceil(45-el)+'</b>초</span>';
-      raf=requestAnimationFrame(loop)}
-    function end(){alive=false;cancelAnimationFrame(raf);document.removeEventListener('keydown',key);items.forEach(function(o){o.el.remove()});var r=best('g3',score);
-      var o=document.createElement('div');o.className='gover';o.innerHTML='<h3>시간 끝!</h3><p class="big">'+score+'점</p><p>잘 담은 것 '+caught+'개 · 잘못 담은 것 '+wrong+'개 · '+(r.nw?'🎉 새 최고 기록!':'최고 기록 '+r.b+'점')+'</p><p class="tip">💡 GDP = 일정 기간 동안 <b>한 나라 안</b>에서 <b>새로 생산</b>된 <b>최종</b> 생산물의 <b>시장 가치</b></p><button class="go" type="button">다시 하기</button>';stage.appendChild(o);$('.go',o).onclick=start;showBest()}
-    raf=requestAnimationFrame(loop);RUN.g3=function(){alive=false;cancelAnimationFrame(raf);document.removeEventListener('keydown',key)};
+    var st={money:10000,workers:3,slots:[{k:'farm',w:1,p:0},null,null,null,null,null],inv:{wheat:0,flour:0},mach:0,pm:1,year:1,t:30,chores:0,seen:{},Y:[]},cur;
+    function newYear(){cur={bread:0,coffee:0,machine:0,build:0,help:0,abroad:0,wheat:0,flour:0,used:0,chores:st.chores,pm:st.pm}}
+    newYear();
+    function used(){return st.slots.reduce(function(a,s){return a+(s?s.w:0)},0)}
+    function idle(){return st.workers-st.chores-used()}
+    function fac(){return 1+.08*st.mach}
+    function nom(y){return y.bread*P0.bread*y.pm+y.coffee*P0.coffee*y.pm+y.machine*P0.machine*y.pm+y.build+y.help}
+    function real(y){return y.bread*P0.bread+y.coffee*P0.coffee+y.machine*P0.machine+(y.build+y.help)/y.pm}
+    function won(v){return Math.round(v).toLocaleString()+'원'}
+    function tip(k){if(!st.seen[k]){st.seen[k]=1;toast(stage,TIPS[k],k==='abroad'||k==='wheat'||k==='flour'?'bad':'good')}}
+    function render(){
+      stage.innerHTML='<div class="ty-inv"><span>🌾 밀 <b class="iw">0</b></span><span>🥣 밀가루 <b class="if">0</b></span><small>중간재 창고 — GDP에 바로 안 들어가요</small><span class="ty-pr">🛠 생산성 <b class="pf"></b></span></div><div class="ty-town"></div><div class="ty-menu" hidden></div>';
+      var town=$('.ty-town',stage);
+      st.slots.forEach(function(sl,i){var c=document.createElement('div');
+        if(!sl){c.className='bcard empty';c.innerHTML='<button type="button" class="bnew">＋ 건설</button>';$('.bnew',c).onclick=function(){menu(i)};town.appendChild(c);return}
+        var B=BLD[sl.k];c.className='bcard';c.dataset.i=i;
+        c.innerHTML='<div class="btap"><span class="bic">'+B.ic+'</span><b>'+B.n+'</b><small>'+B.d+'</small><div class="crew"></div><div class="bar"><i></i></div><span class="bst"></span></div><div class="bw"><button type="button" class="m">−</button><span class="wc"></span><button type="button" class="p">＋</button></div>';
+        $('.btap',c).addEventListener('pointerdown',function(e){e.preventDefault();if(sl.w<1){toast(stage,'일꾼을 먼저 배치하세요 (＋ 버튼)','bad');return}sl.p+=.34;var cr=$('.crew',c);cr.classList.remove('hustle');void cr.offsetWidth;cr.classList.add('hustle');sweat(c)});
+        $('.m',c).onclick=function(){if(sl.w>0){sl.w--;crew(c,sl)}};$('.p',c).onclick=function(){if(idle()>0){sl.w++;crew(c,sl)}else toast(stage,'쉬는 일꾼이 없어요. 해마다 인구가 늘어요!','bad')};
+        town.appendChild(c);crew(c,sl)});
+      upd();
+    }
+    function crew(c,sl){var B=BLD[sl.k];$('.crew',c).innerHTML=sl.w?Array(sl.w+1).join('<span class="wk">'+B.w+'</span>'):'<span class="zz">💤 일꾼 없음</span>';$('.wc',c).textContent='👷 '+sl.w;upd()}
+    function sweat(c){var s=document.createElement('span');s.className='sw';s.textContent='💦';c.appendChild(s);setTimeout(function(){s.remove()},600)}
+    function pop(c,txt,cls){var f=document.createElement('span');f.className='fl '+(cls||'');f.innerHTML=txt;c.appendChild(f);setTimeout(function(){f.remove()},1100)}
+    function menu(i){var m=$('.ty-menu',stage);m.hidden=false;
+      m.innerHTML='<div class="mh"><b>무엇을 지을까요?</b><button type="button" class="x">닫기</button></div>'+Object.keys(BLD).filter(function(k){return k!=='farm'||true}).map(function(k){var B=BLD[k],c=Math.round((k==='farm'?5000:B.cost)*st.pm);return '<button type="button" class="mi" data-k="'+k+'"'+(st.money<c?' disabled':'')+'><span>'+B.ic+'</span><b>'+B.n+'</b><small>'+B.d+'</small><em>'+won(c)+'</em></button>'}).join('');
+      $('.x',m).onclick=function(){m.hidden=true};
+      $$('.mi',m).forEach(function(b){b.onclick=function(){var k=b.dataset.k,c=Math.round((k==='farm'?5000:BLD[k].cost)*st.pm);if(st.money<c)return;st.money-=c;cur.build+=c;st.slots[i]={k:k,w:0,p:0};render();tip('build');var card=$('.bcard[data-i="'+i+'"]',stage);card&&pop(card,'건설 투자 GDP +'+won(c),'gd')}})}
+    function produce(i,sl,c){var B=BLD[sl.k],o=B.out;
+      if(B.inp){for(var k in B.inp)if(st.inv[k]<B.inp[k]){sl.p=1;c&&($('.bst',c).textContent='재료 부족 ⏳ '+(k==='wheat'?'밀':'밀가루')+' 필요');return false}for(k in B.inp)st.inv[k]-=B.inp[k]}
+      sl.p-=1;
+      if(o==='wheat'||o==='flour'){st.inv[o]++;cur[o]++;c&&pop(c,'+1 '+(o==='wheat'?'밀':'밀가루')+' <small>중간재</small>','mid');tip(o)}
+      else if(o==='abroad'){var v=P0.abroad*st.pm;st.money+=v;cur.abroad+=v;c&&pop(c,'+'+won(v)+' <small>GDP ✗</small>','ab');tip('abroad')}
+      else if(o==='machine'){cur.machine++;st.mach++;c&&pop(c,'기계 설치! GDP +'+won(P0.machine*st.pm),'gd');tip('machine')}
+      else{var pr=P0[o]*st.pm;st.money+=pr;cur[o]++;c&&pop(c,'+'+won(pr)+' <small>GDP↑</small>','gd');tip(o)}
+      c&&($('.bst',c).textContent='');return true}
+    function upd(){
+      hud.innerHTML='<span>📅 <b>'+st.year+'</b>/5년 <i class="tb"><i style="width:'+(st.t/30*100)+'%"></i></i></span><span>💰 <b>'+won(st.money)+'</b></span><span>👷 쉬는 일꾼 <b>'+idle()+'</b>/'+st.workers+'</span><span>📈 올해 GDP <b>'+won(nom(cur))+'</b></span>';
+      var iw=$('.iw',stage);if(iw){iw.textContent=st.inv.wheat;$('.if',stage).textContent=st.inv.flour;$('.pf',stage).textContent='×'+fac().toFixed(2)}
+    }
+    var last=performance.now(),hudT=0;
+    function loop(){var now=performance.now(),dt=Math.min(.25,(now-last)/1000);last=now;st.t-=dt;
+      st.slots.forEach(function(sl,i){if(!sl||sl.w<1)return;var B=BLD[sl.k],c=$('.bcard[data-i="'+i+'"]',stage);sl.p+=dt*sl.w*fac()/B.t;var guard=0;while(sl.p>=1&&guard++<5){if(!produce(i,sl,c))break}
+        if(c){$('.bar i',c).style.width=Math.min(100,sl.p*100)+'%';$('.crew',c).classList.toggle('busy',true)}});
+      hudT+=dt;if(hudT>.2){hudT=0;upd()}
+      if(st.t<=0){clearInterval(timer);yearEnd()}}
+    function run(){last=performance.now();clearInterval(timer);timer=setInterval(loop,100);RUN.g3=function(){clearInterval(timer)}}
+    var EV=[
+      {h:'🧹 집안일이 밀렸어요',p:'누군가는 집안일을 해야 해요. 어떻게 할까요?',o:[
+        {t:'일꾼 1명이 집안일 하기',s:'무료 · 그 일꾼은 1년 동안 생산 못 해요',f:function(){st.chores=1},why:'집안일(가사 노동)은 시장에서 거래되지 않아 <b>GDP에 포함되지 않아요</b>.'},
+        {t:'가사 도우미 고용 (8,000원)',s:'돈이 들지만 모두가 일할 수 있어요',c:8000,f:function(){st.money-=8000*st.pm;st.chores=0;st.helpNext=8000*st.pm},why:'가사 도우미 <b>서비스는 시장 거래</b> → GDP에 포함!'}]},
+      {h:'🚚 중고 기계 시장',p:'이웃 마을이 쓰던 기계를 싸게 판대요.',o:[
+        {t:'중고 기계 사기 (12,000원)',s:'생산성 +8%',c:12000,f:function(){st.money-=12000*st.pm;st.mach++;st.usedNext=12000*st.pm},why:'중고품은 이미 과거에 생산된 것 → <b>올해 GDP ✗</b>. 생산성은 올라요!'},
+        {t:'사지 않기',s:'기계는 우리 공장에서 새로 만들래요',f:function(){},why:'새로 만든 기계는 투자로 GDP에 포함돼요.'}]},
+      {h:'🧳 외국인 근로자가 왔어요',p:'외국인 근로자 2명이 우리 마을에서 일하고 싶대요.',o:[
+        {t:'함께 일하기 (+2명)',s:'일꾼이 늘어요',f:function(){st.workers+=2},why:'GDP는 <b>국적이 아니라 ‘국내’</b> 기준! 외국인이 국내에서 생산해도 포함돼요.'}]},
+      {h:'📈 물가가 20% 올랐어요',p:'모든 가격이 1.2배가 돼요. 생산량이 그대로면 GDP는 어떻게 될까요?',o:[
+        {t:'확인했어요',s:'다음 해 결산에서 명목·실질 GDP를 비교해 보세요',f:function(){st.pm=1.2},why:'가격만 오르면 <b>명목 GDP</b>는 커지지만 <b>실질 GDP</b>(기준 연도 가격)는 그대로예요.'}]}];
+    function chart(){var mx=Math.max.apply(0,st.Y.map(function(y){return Math.max(real(y),nom(y))}))||1,W=300,H=120,n=5,bw=36;
+      var s='<svg viewBox="0 0 '+W+' '+(H+22)+'" class="tychart">',pts=[];
+      st.Y.forEach(function(y,i){var x=20+i*56,hr=real(y)/mx*H,hn=nom(y)/mx*H;s+='<rect x="'+x+'" y="'+(H-hn)+'" width="'+bw+'" height="'+hn+'" fill="#E7DCC4" rx="4"/><rect x="'+(x+6)+'" y="'+(H-hr)+'" width="'+(bw-12)+'" height="'+hr+'" fill="#56603A" rx="3"/><text x="'+(x+bw/2)+'" y="'+(H+16)+'" text-anchor="middle" font-size="11" fill="#555">'+(i+1)+'년</text>';pts.push((x+bw/2)+','+(H-hr))});
+      if(pts.length>1)s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#C8281E" stroke-width="2.5"/>';
+      return s+'</svg><div class="tyleg"><i style="background:#56603A"></i>실질 GDP <i style="background:#E7DCC4"></i>명목 GDP <i style="background:#C8281E;height:3px"></i>추세</div>'}
+    function yearEnd(){var y=cur;st.Y.push(y);var r=real(y),n=nom(y),prev=st.Y.length>1?real(st.Y[st.Y.length-2]):0,gr=prev?((r-prev)/prev*100):0;
+      var rows=[['🥐 빵',y.bread+'개 × '+won(P0.bread*y.pm),y.bread*P0.bread*y.pm],['☕ 커피',y.coffee+'잔 × '+won(P0.coffee*y.pm),y.coffee*P0.coffee*y.pm],['⚙️ 기계 (투자)',y.machine+'대 × '+won(P0.machine*y.pm),y.machine*P0.machine*y.pm],['🏗️ 건물 신축 (투자)','',y.build],['🧹 가사 도우미 서비스','',y.help]].filter(function(r){return r[2]>0});
+      var ex=[];if(y.wheat||y.flour)ex.push('🌾 밀 '+y.wheat+' · 밀가루 '+y.flour+' — 중간재 (빵값에 이미 포함)');if(y.abroad)ex.push('🌏 해외 공장 소득 '+won(y.abroad)+' — 국외 생산');if(y.used)ex.push('🚚 중고 기계 '+won(y.used)+' — 과거 생산물');if(y.chores)ex.push('🧹 일꾼의 집안일 — 시장 거래 아님');
+      var last=st.year>=5,ev=EV[st.year-1];
+      var h='<div class="gover ty sum"><h3>'+st.year+'년차 GDP 결산</h3><div class="sumg"><div><table class="tyt"><tr><th colspan="2">GDP에 포함 ✅</th><th>금액</th></tr>'+(rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+won(r[2])+'</td></tr>'}).join('')||'<tr><td colspan="3">생산이 없어요 😢</td></tr>')+
+        '<tr class="tot"><td colspan="2">명목 GDP</td><td>'+won(n)+'</td></tr><tr class="tot"><td colspan="2">실질 GDP <small>(1년차 가격 기준)</small></td><td>'+won(r)+'</td></tr>'+(prev?'<tr><td colspan="2">경제 성장률 (실질)</td><td class="'+(gr>=0?'up':'dn')+'">'+(gr>=0?'▲ ':'▼ ')+gr.toFixed(1)+'%</td></tr>':'')+'</table>'+
+        (ex.length?'<p class="exl"><b>GDP에 포함 ❌</b><br>'+ex.join('<br>')+'</p>':'')+'</div><div>'+chart()+'</div></div>';
+      if(!last&&ev){h+='<div class="evc"><b>'+ev.h+'</b><p>'+ev.p+'</p><div class="evo">'+ev.o.map(function(o,i){var dis=o.c&&st.money<o.c*st.pm;return '<button type="button" data-o="'+i+'"'+(dis?' disabled':'')+'><b>'+o.t+'</b><small>'+o.s+(dis?' · 돈 부족':'')+'</small></button>'}).join('')+'</div><p class="why"></p></div>'}
+      else h+='<button class="go fin" type="button">최종 결과 보기</button>';
+      h+='</div>';stage.insertAdjacentHTML('beforeend',h);var ov=stage.lastElementChild;
+      if(!last&&ev)$$('.evo button',ov).forEach(function(b){b.onclick=function(){var o=ev.o[+b.dataset.o];o.f();$$('.evo button',ov).forEach(function(x){x.disabled=true});b.classList.add('pick');$('.why',ov).innerHTML='💡 '+o.why+'<br><button class="go nx" type="button">'+(st.year+1)+'년차 시작 →</button>';$('.nx',ov).onclick=next}});
+      else $('.fin',ov).onclick=end}
+    function next(){st.year++;st.t=30;st.workers+=1;newYear();if(st.helpNext){cur.help=st.helpNext;st.helpNext=0}if(st.usedNext){cur.used=st.usedNext;st.usedNext=0}cur.chores=st.chores;cur.pm=st.pm;
+      while(idle()<0){var sl=st.slots.filter(function(s){return s&&s.w>0}).pop();if(!sl)break;sl.w--}
+      render();toast(stage,'📅 '+st.year+'년차 시작! 인구가 늘어 일꾼 +1명','good');run()}
+    function end(){var tot=Math.round(st.Y.reduce(function(a,y){return a+real(y)},0)),g1=real(st.Y[0])||1,g5=real(st.Y[4]),x=g5/g1,r=best('g3',tot),
+      grade=x>=4?'🏆 우상향의 신':x>=2.5?'🥇 성장 엔진 촌장':x>=1.5?'🥈 꾸준한 성장':'🌱 다음엔 더 위로!';
+      stage.innerHTML='<div class="gover ty sum"><h3>5년 통치 끝! '+grade+'</h3>'+chart()+'<p class="big">'+tot.toLocaleString()+'<small>원 · 5년 실질 GDP 합계</small></p><p>1년차 대비 5년차 실질 GDP <b>'+x.toFixed(1)+'배</b> · '+(r.nw?'🎉 새 최고 기록!':'최고 '+r.b.toLocaleString())+'</p><p class="tip">💡 GDP = 일정 기간 동안 <b>한 나라 안</b>에서 <b>새로 생산</b>된 <b>최종</b> 생산물의 <b>시장 가치</b><br>중간재 ✗ · 해외 생산 ✗ · 중고품 ✗ · 가사 노동 ✗ · 투자(기계·건물) ✅ · 외국인의 국내 생산 ✅</p><button class="go" type="button">다시 하기</button></div>';
+      $('.go',stage).onclick=start;showBest()}
+    render();run();toast(stage,'밀 농장을 톡톡 눌러 보세요! 빈 땅에는 ＋건설','good');
   }
 };
 
