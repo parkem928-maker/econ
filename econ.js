@@ -8,6 +8,11 @@
       var ids=LESSONS[u],n=ids.filter(function(id){return S.get('done-'+id)==='1'}).length,p=Math.round(n/ids.length*100);
       document.querySelectorAll('.bar i[data-unit="'+u+'"]').forEach(function(b){b.style.width=p+'%'});
       document.querySelectorAll('.pt[data-unit="'+u+'"]').forEach(function(t){t.textContent='학습 완료 '+n+' / '+ids.length});
+      document.querySelectorAll('.stairs[data-unit="'+u+'"]').forEach(function(st){
+        if(!st.children.length){ids.forEach(function(id,i){var b=document.createElement('i');b.style.height=(5+i*(30/ids.length)).toFixed(1)+'px';b.title=id;st.appendChild(b)})}
+        [].forEach.call(st.children,function(b,i){var on=S.get('done-'+ids[i])==='1';b.className=on?'on':'';});
+        var nx=ids.findIndex(function(id){return S.get('done-'+id)!=='1'});if(nx>=0)st.children[nx].className='next';
+      });
     });
   }
   document.querySelectorAll('input.kw,input.done').forEach(function(c){

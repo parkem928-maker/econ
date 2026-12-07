@@ -9,7 +9,7 @@ function toast(stage,html,cls){var t=document.createElement('div');t.className='
 var RUN={},INIT={};function stopAll(){Object.keys(RUN).forEach(function(k){RUN[k]&&RUN[k]()});RUN={}}
 
 /* ---------- picker ---------- */
-function open(id){stopAll();$$('.game').forEach(function(g){g.hidden=g.id!==id});$$('.gpick [data-g]').forEach(function(b){b.classList.toggle('on',b.dataset.g===id)});var g=$('#'+id);if(g){INIT[id]();g.scrollIntoView({behavior:'smooth',block:'start'})}}
+function open(id,noScroll){stopAll();$$('.game').forEach(function(g){g.hidden=g.id!==id});$$('.gpick [data-g]').forEach(function(b){b.classList.toggle('on',b.dataset.g===id)});var g=$('#'+id);if(g){INIT[id]();if(!noScroll)g.scrollIntoView({behavior:'smooth',block:'start'})}}
 $$('.gpick [data-g]').forEach(function(b){b.addEventListener('click',function(){open(b.dataset.g)})});
 
 /* =========================================================
@@ -256,5 +256,5 @@ INIT.g5=function(){
 };
 
 showBest();
-var h=(location.hash||'').slice(1);open(INIT[h]?h:'g5');
+var h=(location.hash||'').slice(1);open(INIT[h]?h:'g5',!INIT[h]);
 })();
