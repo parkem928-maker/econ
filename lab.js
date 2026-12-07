@@ -285,6 +285,73 @@ function addPredict(root){
   };
 }
 
-var MAP={trade:labTrade,sd:function(r){labSD(r,'sd');addPredict(r)},adas:function(r){labSD(r,'adas')},fx:function(r){labSD(r,'fx')},ppf:labPPF,mb:labMB,ctrl:function(r){labCtrl(r,'ctrl')},surplus:function(r){labCtrl(r,'surplus')},tariff:labTariff,labor:labLabor,gdp:labGDP};
+
+/* ===== 9. firm: MR = MC (perfect competition vs monopoly) ===== */
+function labFirm(root){
+  var s=shell(root,'이윤이 가장 큰 생산량을 찾아보세요','검은 손잡이를 좌우로 끌어 생산량을 바꿔 보세요. 시장 형태 버튼을 눌러 완전 경쟁 기업과 독점 기업을 비교해요.'),svg=s.svg,f=frame(svg,{xl:'수량',yl:'가격·비용',xm:10,ym:12});
+  var mode='pc',q=2;
+  function P(x){return mode==='pc'?6:11-x}function MR(x){return mode==='pc'?6:11-2*x}function MC(x){return 1+x}function ATC(x){return 3/x+1+x/2}
+  var gA=el('g',{},svg),gL=el('g',{},svg),gQ=el('g',{},svg),h=el('circle',{r:11,fill:C.ink,stroke:'#fff','stroke-width':2.5},svg);
+  s.side.innerHTML='<div class="lmode"><button type="button" data-m="pc" class="on">완전 경쟁 기업</button><button type="button" data-m="mono">독점 기업</button></div><div class="readout"><div><span>생산량 Q</span><b class="rq"></b></div><div><span>가격 P</span><b class="rp"></b></div><div><span>MR</span><b class="rmr"></b></div><div><span>MC</span><b class="rmc"></b></div><div><span>이윤</span><b class="rpf"></b></div></div><p class="lmsg"></p><button type="button" class="lbest">이윤 극대화 지점 찾기</button>';
+  function X(x){return f.X(x)}function Y(y){return f.Y(y)}
+  function line(g,pts,c,w,da){el('polyline',{points:pts.map(function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)}).join(' '),fill:'none',stroke:c,'stroke-width':w||2.5,'stroke-dasharray':da||''},g)}
+  function curve(fn,a,b){var pts=[];for(var x=a;x<=b+1e-9;x+=.1)pts.push([x,fn(x)]);return pts}
+  function drawLines(){gL.innerHTML='';
+    line(gL,curve(ATC,.5,9.5),C.sub,2);txt(gL,X(9.5),Y(ATC(9.5))-6,'ATC',{'font-size':11,fill:C.sub,'font-weight':700,'text-anchor':'end'});
+    line(gL,[[0,1],[10,11]],'#C8281E',2.6);txt(gL,X(9.6),Y(10.6)+14,'MC',{'font-size':11,fill:'#C8281E','font-weight':700,'text-anchor':'end'});
+    if(mode==='pc'){line(gL,[[0,6],[10,6]],C.blue,3);txt(gL,X(.2),Y(6)-6,'수요 = P = MR',{'font-size':11,fill:C.blue,'font-weight':700})}
+    else{line(gL,[[0,11],[10,1]],C.blue,3);line(gL,[[0,11],[5.5,0]],C.org,2.6);txt(gL,X(8.6),Y(2.4)-6,'수요(AR)',{'font-size':11,fill:C.blue,'font-weight':700});txt(gL,X(4.6),Y(1.8),'MR',{'font-size':11,fill:C.org,'font-weight':700,'text-anchor':'end'})}}
+  function draw(){var p=P(q),mr=MR(q),mc=MC(q),atc=ATC(q),pf=(p-atc)*q;gA.innerHTML='';gQ.innerHTML='';
+    poly(gA,[[X(0),Y(p)],[X(q),Y(p)],[X(q),Y(atc)],[X(0),Y(atc)]],pf>=0?'rgba(47,127,200,.22)':'rgba(228,104,63,.25)');
+    el('line',{x1:X(q),y1:f.T,x2:X(q),y2:f.B,stroke:C.ink,'stroke-width':1.2,'stroke-dasharray':'4 3'},gQ);
+    el('circle',{cx:X(q),cy:Y(p),r:5.5,fill:C.lime,stroke:C.ink,'stroke-width':1.4},gQ);
+    el('circle',{cx:X(q),cy:Y(mr),r:4,fill:'#fff',stroke:C.org,'stroke-width':1.6},gQ);el('circle',{cx:X(q),cy:Y(mc),r:4,fill:'#fff',stroke:'#C8281E','stroke-width':1.6},gQ);
+    h.setAttribute('cx',X(q));h.setAttribute('cy',f.B-14);
+    var R=root.querySelector.bind(root);R('.rq').textContent=r1(q);R('.rp').textContent=r1(p);R('.rmr').textContent=r1(mr);R('.rmc').textContent=r1(mc);R('.rpf').textContent=r1(pf);
+    var m;if(Math.abs(mr-mc)<.15)m='<b class="ok">MR = MC! 이윤이 가장 커요.</b> '+(mode==='pc'?'완전 경쟁 기업은 P = MC인 곳에서 생산해요.':'독점 기업은 이 수량에서 <b>수요 곡선까지 올라가</b> 가격을 정해요 → P('+r1(p)+') &gt; MC('+r1(mc)+')');
+    else if(mr>mc)m='MR('+r1(mr)+') &gt; MC('+r1(mc)+') → 하나 더 만들면 이윤이 <b>늘어요</b>. 오른쪽으로!';
+    else m='MR('+r1(mr)+') &lt; MC('+r1(mc)+') → 하나 더 만들면 이윤이 <b>줄어요</b>. 왼쪽으로!';
+    if(pf<0)m+='<br>지금은 P &lt; ATC라서 손실(주황 넓이)이에요.';R('.lmsg').innerHTML=m}
+  draggable(svg,h,function(pt){q=clamp(Math.round(f.iX(pt.x)*10)/10,.5,9.5);draw()});
+  svg.addEventListener('pointerdown',function(e){if(e.target===h)return;var pt=svgPoint(svg,e);q=clamp(Math.round(f.iX(pt.x)*10)/10,.5,9.5);draw()});
+  [].forEach.call(root.querySelectorAll('.lmode button'),function(b){b.onclick=function(){mode=b.dataset.m;[].forEach.call(root.querySelectorAll('.lmode button'),function(x){x.classList.toggle('on',x===b)});drawLines();draw()}});
+  root.querySelector('.lbest').onclick=function(){var t=mode==='pc'?5:10/3,st=q,k=0;var iv=setInterval(function(){k++;q=st+(t-st)*Math.min(1,k/20);draw();if(k>=20)clearInterval(iv)},25)};
+  drawLines();draw();
+}
+
+/* ===== 10. pin factory (Smith) ===== */
+function labPin(root){
+  root.innerHTML='<div class="labh"><span class="lt">🖐 직접 해 보기</span><b>핀 공장의 분업</b></div><p class="lhint">노동자 수를 정하고 <b>분업</b> 스위치를 켜 보세요. 같은 사람들이 일을 나누기만 해도 생산량이 얼마나 달라질까요?</p>'+
+  '<div class="pinbox"><label class="lsl">노동자 수 <b class="wv"></b><input class="iw" type="range" min="1" max="10" step="1" value="10"></label><label class="swc"><input type="checkbox" class="dv"> 18단계로 일을 나누기(분업)</label><div class="pinrow"></div><div class="readout"><div><span>하루 생산량</span><b class="pv"></b></div><div><span>1인당</span><b class="pp"></b></div></div><p class="lmsg"></p></div>';
+  var iw=root.querySelector('.iw'),dv=root.querySelector('.dv');
+  function draw(){var n=+iw.value,d=dv.checked,per=d?4800:20,tot=n*per;root.querySelector('.wv').textContent=n+'명';
+    root.querySelector('.pv').textContent=tot.toLocaleString()+'개';root.querySelector('.pp').textContent=per.toLocaleString()+'개';
+    var row=root.querySelector('.pinrow');row.innerHTML='';for(var i=0;i<n;i++){var e=document.createElement('span');e.className='pw'+(d?' on':'');e.textContent=d?['✂️','🔨','📏','🪛','⚙️'][i%5]:'🧑‍🏭';e.style.animationDelay=(i*.08)+'s';row.appendChild(e)}
+    root.querySelector('.lmsg').innerHTML=d?'<b class="ok">분업의 힘!</b> 한 사람이 한두 공정만 맡으면 숙련도가 높아지고, 공정을 옮겨 다니는 시간이 사라지며, 기계를 쓰기 쉬워져요. 스미스는 10명이 하루 <b>48,000개</b>를 만든다고 했어요.':'혼자 모든 공정(철사 펴기, 자르기, 뾰족하게 갈기…)을 하면 하루 <b>20개</b>도 어렵다고 스미스는 말했어요.'}
+  iw.oninput=draw;dv.onchange=draw;draw();
+}
+/* ===== 11. surplus value (Marx) ===== */
+function labSurplus(root){
+  root.innerHTML='<div class="labh"><span class="lt">🖐 직접 해 보기</span><b>잉여 가치 계산기</b></div><p class="lhint">노동자가 1시간에 1만 원의 가치를 만든다고 가정해요. 노동 시간과 하루 임금을 바꿔 보세요. 마르크스는 그 차이에 주목했어요.</p>'+
+  '<div class="pinbox"><label class="lsl">하루 노동 시간 <b class="hv"></b><input class="ih" type="range" min="6" max="14" step="1" value="10"></label><label class="lsl">하루 임금 <b class="wv"></b><input class="iw" type="range" min="3" max="12" step="1" value="6"></label><div class="svbar"><i class="nec"></i><i class="sur"></i></div><div class="tyleg"><i style="background:#2F7FC8"></i>필요 노동(임금만큼) <i style="background:#E4683F"></i>잉여 노동(잉여 가치)</div><p class="lmsg"></p></div>';
+  var ih=root.querySelector('.ih'),iw=root.querySelector('.iw');
+  function draw(){var h=+ih.value,w=Math.min(+iw.value,h),sv=h-w;root.querySelector('.hv').textContent=h+'시간 → 가치 '+h+'만 원';root.querySelector('.wv').textContent=w+'만 원';
+    root.querySelector('.nec').style.width=(w/14*100)+'%';root.querySelector('.sur').style.width=(sv/14*100)+'%';
+    root.querySelector('.lmsg').innerHTML='노동자는 하루 <b>'+h+'만 원</b>의 가치를 만들고 <b>'+w+'만 원</b>을 받아요. 남는 <b style="color:#E4683F">'+sv+'만 원</b>이 마르크스가 말한 잉여 가치예요'+(sv>0?' (잉여 가치율 '+Math.round(sv/w*100)+'%).':'.')+'<br><small>※ 주류 경제학은 이윤을 자본의 기여, 위험 부담, 혁신의 대가로도 설명해요. 같은 숫자를 어떻게 해석할지가 논쟁의 핵심!</small>'}
+  ih.oninput=draw;iw.oninput=draw;draw();
+}
+/* ===== 12. multiplier (Keynes) ===== */
+function labMult(root){
+  root.innerHTML='<div class="labh"><span class="lt">🖐 직접 해 보기</span><b>승수 효과 시뮬레이터</b></div><p class="lhint">정부 지출과 한계 소비 성향(MPC)을 정하고 ‘지출 시작’을 눌러 보세요. 나의 지출이 남의 소득이 되어 계속 퍼져 나가요.</p>'+
+  '<div class="pinbox"><label class="lsl">정부 지출 <b class="gv"></b><input class="ig" type="range" min="10" max="200" step="10" value="100"></label><label class="lsl">한계 소비 성향(MPC) <b class="mv"></b><input class="im" type="range" min="0.5" max="0.9" step="0.05" value="0.8"></label><button type="button" class="lpred go">지출 시작 ▶</button><div class="mrounds"></div><div class="readout"><div><span>승수 1÷(1−MPC)</span><b class="kv"></b></div><div><span>누적 국민 소득</span><b class="tv"></b></div></div><p class="lmsg"></p></div>';
+  var ig=root.querySelector('.ig'),im=root.querySelector('.im'),box=root.querySelector('.mrounds'),timer;
+  function info(){var g=+ig.value,m=+im.value,k=1/(1-m);root.querySelector('.gv').textContent=g+'억 원';root.querySelector('.mv').textContent=m.toFixed(2);root.querySelector('.kv').textContent=k.toFixed(1);root.querySelector('.tv').textContent=Math.round(g*k)+'억 원';return [g,m,k]}
+  function run(){clearInterval(timer);var a=info(),g=a[0],m=a[1],k=a[2],i=0,cum=0,cur=g;box.innerHTML='';var who=['🏛️ 정부','🍽️ 식당','💇 미용실','🍎 과일 가게','🚌 버스','📚 서점','☕ 카페','👟 신발 가게','🎬 영화관','🧺 세탁소','🥖 빵집','🛒 마트'];
+    timer=setInterval(function(){if(i>=12||cur<0.5){clearInterval(timer);root.querySelector('.lmsg').innerHTML='끝까지 더하면 <b>'+g+' × '+k.toFixed(1)+' = '+Math.round(g*k)+'억 원</b>! MPC가 클수록(더 많이 소비할수록) 승수가 커져요.';return}
+      cum+=cur;var r=document.createElement('div');r.className='mr';r.innerHTML='<span>'+(i+1)+'회 '+who[i]+'</span><i style="width:'+(cur/g*100)+'%"></i><b>+'+(Math.round(cur*10)/10)+'</b><em>누적 '+Math.round(cum)+'</em>';box.appendChild(r);cur*=m;i++},380)}
+  ig.oninput=info;im.oninput=info;root.querySelector('.lpred').onclick=run;info();
+}
+
+var MAP={pin:labPin,surplus2:labSurplus,mult:labMult,firm:labFirm,trade:labTrade,sd:function(r){labSD(r,'sd');addPredict(r)},adas:function(r){labSD(r,'adas')},fx:function(r){labSD(r,'fx')},ppf:labPPF,mb:labMB,ctrl:function(r){labCtrl(r,'ctrl')},surplus:function(r){labCtrl(r,'surplus')},tariff:labTariff,labor:labLabor,gdp:labGDP};
 document.querySelectorAll('[data-lab]').forEach(function(r){var k=r.dataset.lab;if(MAP[k])MAP[k](r)});
 })();
