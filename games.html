@@ -1,121 +1,43 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>미니 게임 · 우상향</title>
+<title>게임 · 우상향</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;800&family=Nanum+Pen+Script&family=Anton&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="econ.css"></head><body><header class="top"><a class="brand" href="index.html">우상향 <span>· 고등학교 경제 캠프</span></a><nav><a href="index.html">Home</a><a href="map.html">안내도</a><a href="unit1.html">01 경제학과 경제 문제</a><a href="unit2.html">02 미시 경제</a><a href="unit3.html">03 거시 경제</a><a href="unit4.html">04 국제 경제</a><a href="games.html" class=on>미니 게임</a></nav></header><main class="games">
-<p class="eyebrow">Mini games · 미니 게임</p>
+<link rel="stylesheet" href="econ.css"></head><body><header class="top"><a class="brand" href="index.html">우상향 <span>· 고등학교 경제</span></a><nav><a href="index.html">홈</a><a href="unit1.html">Ⅰ 경제학과 경제 문제</a><a href="unit2.html">Ⅱ 미시 경제</a><a href="unit3.html">Ⅲ 거시 경제</a><a href="unit4.html">Ⅳ 국제 경제</a><a href="games.html" class=on>게임</a></nav></header><main class="games">
+<p class="eyebrow">Games · 게임</p>
 <h1>경제 놀이터</h1>
-<p class="lead">배운 개념을 게임으로 확인해 보세요. 최고 기록은 내 브라우저에 저장돼요.</p>
-<nav class="gtabs">
- <button data-g="g1" class="on">① 곡선을 움직여라</button>
- <button data-g="g2">② GDP 스피드 퀴즈</button>
- <button data-g="g3">③ 사탕 한 개 더?</button>
- <button data-g="g4">④ 윈윈 교역 찾기</button>
- <button data-g="g5">⑤ 환율 롤러코스터</button>
- <button data-g="g6">⑥ 개념 짝 맞추기</button>
+<p class="lead">배운 개념으로 겨루는 게임 다섯 가지. 최고 기록은 내 브라우저에 저장돼요.</p>
+<nav class="gpick">
+ <button type="button" data-g="g5" class="feat"><span class="ic">⛵</span><b>무역의 시대</b><small>Ⅳ 무역 원리 · 이웃 나라 상인과 협상</small><em data-best="g5"></em></button>
+ <button type="button" data-g="g1"><span class="ic">📰</span><b>뉴스 캐처</b><small>Ⅱ 수요·공급의 변동</small><em data-best="g1"></em></button>
+ <button type="button" data-g="g2"><span class="ic">🎯</span><b>균형점 사냥</b><small>Ⅱ 시장 균형</small><em data-best="g2"></em></button>
+ <button type="button" data-g="g3"><span class="ic">🧺</span><b>GDP 바구니</b><small>Ⅲ 국내 총생산</small><em data-best="g3"></em></button>
+ <button type="button" data-g="g4"><span class="ic">💱</span><b>환율 트레이더</b><small>Ⅳ 환율의 변동</small><em data-best="g4"></em></button>
 </nav>
 
-<!-- G1 -->
-<section class="game" id="g1">
- <h2>① 곡선을 움직여라 <small>Ⅱ 미시 경제 · 시장 균형의 변동</small></h2>
- <p class="how">사건을 읽고, <b>어떤 곡선이 어느 쪽으로</b> 움직이는지 고르세요. 맞히면 그래프가 움직여요!</p>
- <div class="gbox">
-  <div class="g1-top"><span class="pill" id="g1-n"></span><span class="pill" id="g1-s"></span><span class="pill best" id="g1-b"></span></div>
-  <p class="card-q" id="g1-q"></p>
-  <div class="g1-wrap">
-   <svg id="g1-svg" viewBox="0 0 220 170" class="g1svg">
-    <path d="M30 10 V150 H210" fill="none" stroke="#1B2230" stroke-width="1.2"/>
-    <text x="10" y="14" font-size="9">가격</text><text x="208" y="164" font-size="9" text-anchor="end">수량</text>
-    <line id="g1-d0" x1="45" y1="25" x2="175" y2="140" stroke="#2F7FC8" stroke-width="2.4"/>
-    <line id="g1-s0" x1="45" y1="140" x2="175" y2="25" stroke="#E4683F" stroke-width="2.4"/>
-    <line id="g1-d1" x1="45" y1="25" x2="175" y2="140" stroke="#2F7FC8" stroke-width="2.4" stroke-dasharray="5 3" opacity="0"/>
-    <line id="g1-s1" x1="45" y1="140" x2="175" y2="25" stroke="#E4683F" stroke-width="2.4" stroke-dasharray="5 3" opacity="0"/>
-    <circle id="g1-e0" cx="110" cy="82.5" r="3.5" fill="#fff" stroke="#1B2230" stroke-width="1.2"/>
-    <circle id="g1-e1" cx="110" cy="82.5" r="3.5" fill="#DCE83A" stroke="#1B2230" stroke-width="1.2" opacity="0"/>
-    <text x="178" y="146" font-size="9" fill="#2F7FC8">수요</text><text x="178" y="24" font-size="9" fill="#E4683F">공급</text>
-   </svg>
-   <div class="g1-btns">
-    <button data-a="D+">수요 → 오른쪽 (증가)</button>
-    <button data-a="D-">수요 ← 왼쪽 (감소)</button>
-    <button data-a="S+">공급 → 오른쪽 (증가)</button>
-    <button data-a="S-">공급 ← 왼쪽 (감소)</button>
-   </div>
-  </div>
-  <p class="fb" id="g1-fb"></p>
-  <div class="row"><button class="go" id="g1-next" hidden>다음 문제 →</button><button class="ghost" id="g1-re">처음부터</button></div>
- </div>
-</section>
-
-<!-- G2 -->
-<section class="game" id="g2" hidden>
- <h2>② GDP 스피드 퀴즈 <small>Ⅲ 거시 경제 · 국내 총생산</small></h2>
- <p class="how">45초 안에 최대한 많이! 이것은 <b>올해 우리나라 GDP</b>에 포함될까요?</p>
- <div class="gbox">
-  <div class="g1-top"><span class="pill" id="g2-t">45초</span><span class="pill" id="g2-s">점수 0</span><span class="pill best" id="g2-b"></span></div>
-  <p class="card-q big" id="g2-q">시작 버튼을 눌러 주세요.</p>
-  <div class="row center"><button class="ox" data-v="O" disabled>포함 ○</button><button class="ox" data-v="X" disabled>불포함 ×</button></div>
-  <p class="fb" id="g2-fb"></p>
-  <div class="row"><button class="go" id="g2-start">시작!</button></div>
-  <details class="rev" id="g2-rev" hidden><summary>틀린 문제 다시 보기</summary><ul id="g2-wrong"></ul></details>
- </div>
-</section>
-
-<!-- G3 -->
-<section class="game" id="g3" hidden>
- <h2>③ 사탕 한 개 더? <small>Ⅰ 경제학적 사고 · 한계적 의사 결정</small></h2>
- <p class="how">사탕을 하나씩 더 살 수 있어요. <b>순편익이 가장 클 때</b> ‘그만!’을 누르세요. 한계 편익과 가격을 비교하는 게 핵심!</p>
- <div class="gbox">
-  <div class="g1-top"><span class="pill" id="g3-r"></span><span class="pill" id="g3-s"></span><span class="pill best" id="g3-b"></span></div>
-  <p class="card-q">사탕 가격: <b id="g3-p"></b>원 · 지금까지 <b id="g3-c">0</b>개</p>
-  <p class="hint">다음 사탕의 한계 편익: <b id="g3-mb"></b>원</p>
-  <div class="candies" id="g3-candy"></div>
-  <div class="row center"><button class="go" id="g3-buy">한 개 더 사기 🍬</button><button class="ghost" id="g3-stop">그만!</button></div>
-  <p class="fb" id="g3-fb"></p>
-  <table class="mini" id="g3-tab" hidden></table>
-  <div class="row"><button class="go" id="g3-next" hidden>다음 라운드 →</button></div>
- </div>
-</section>
-
-<!-- G4 -->
-<section class="game" id="g4" hidden>
- <h2>④ 윈윈 교역 찾기 <small>Ⅳ 국제 경제 · 비교 우위</small></h2>
- <p class="how">갑국은 옷 30벌, 을국은 쌀 25가마만 생산(특화)했어요. 교환 비율과 교환량을 조절해서 <b>두 나라 모두</b> 자급자족(옷 10·쌀 10)보다 더 잘살게 만들어 보세요!</p>
- <div class="gbox">
-  <label class="sl">교환 비율: 옷 1벌 = 쌀 <b id="g4-rv"></b>가마<input type="range" id="g4-r" min="0.3" max="2" step="0.05" value="1"></label>
-  <label class="sl">갑국이 수출하는 옷: <b id="g4-xv"></b>벌<input type="range" id="g4-x" min="0" max="30" step="1" value="5"></label>
-  <div class="g4-grid">
-   <div class="ctry"><h3>갑국 <small>옷에 비교 우위 (옷 1 = 쌀 1/2)</small></h3><div id="g4-a"></div></div>
-   <div class="ctry"><h3>을국 <small>쌀에 비교 우위 (옷 1 = 쌀 3/2)</small></h3><div id="g4-b"></div></div>
-  </div>
-  <p class="fb" id="g4-fb"></p>
-  <details class="rev"><summary>힌트 보기</summary><p>교환 비율은 두 나라의 기회비용 <b>사이</b>(쌀 1/2 ~ 3/2가마)에 있어야 두 나라 모두 이익이에요. 1:1이라면 교환량은 10~15벌!</p></details>
- </div>
-</section>
-
-<!-- G5 -->
 <section class="game" id="g5" hidden>
- <h2>⑤ 환율 롤러코스터 <small>Ⅳ 국제 경제 · 환율의 결정과 변동</small></h2>
- <p class="how">뉴스를 보고 원/달러 환율이 <b>오를지, 내릴지</b> 맞혀 보세요. 달러가 들어오나(공급), 나가나(수요)를 생각!</p>
- <div class="gbox">
-  <div class="g1-top"><span class="pill" id="g5-n"></span><span class="pill" id="g5-s"></span><span class="pill best" id="g5-b"></span></div>
-  <div class="ticker"><span>원/달러</span><b id="g5-rate">1,350</b><span id="g5-arrow"></span></div>
-  <p class="card-q" id="g5-q"></p>
-  <div class="row center"><button class="ox" data-v="up">환율 상승 ↑</button><button class="ox" data-v="down">환율 하락 ↓</button></div>
-  <p class="fb" id="g5-fb"></p>
-  <div class="row"><button class="go" id="g5-next" hidden>다음 뉴스 →</button><button class="ghost" id="g5-re">처음부터</button></div>
- </div>
+ <h2>⛵ 무역의 시대 <small>비교 우위 · 교역 조건</small></h2>
+ <div class="hud"></div><div class="stage tall civbg"></div>
 </section>
 
-<!-- G6 -->
-<section class="game" id="g6" hidden>
- <h2>⑥ 개념 짝 맞추기 <small>전 단원</small></h2>
- <p class="how">왼쪽 개념을 누르고, 알맞은 설명을 오른쪽에서 누르세요. 최소 실수로 모두 맞혀 보세요!</p>
- <div class="gbox">
-  <div class="g1-top"><span class="pill" id="g6-m">실수 0</span><span class="pill" id="g6-d">0 / 8</span><span class="pill best" id="g6-b"></span></div>
-  <div class="g6-grid"><div id="g6-l"></div><div id="g6-r"></div></div>
-  <p class="fb" id="g6-fb"></p>
-  <div class="row"><button class="ghost" id="g6-re">새 문제</button></div>
- </div>
+<section class="game" id="g1" hidden>
+ <h2>📰 뉴스 캐처 <small>수요·공급 곡선의 이동</small></h2>
+ <div class="hud"></div><div class="stage"></div>
+ <div class="bins"><button type="button" data-k="D+" class="bd">수요 증가 ↗</button><button type="button" data-k="D-" class="bd">수요 감소 ↙</button><button type="button" data-k="S+" class="bs">공급 증가 ↘</button><button type="button" data-k="S-" class="bs">공급 감소 ↖</button></div>
+</section>
+
+<section class="game" id="g2" hidden>
+ <h2>🎯 균형점 사냥 <small>수요량 = 공급량</small></h2>
+ <div class="hud"></div><div class="stage"></div>
+</section>
+
+<section class="game" id="g3" hidden>
+ <h2>🧺 GDP 바구니 <small>GDP에 포함될까?</small></h2>
+ <div class="hud"></div><div class="stage"></div>
+</section>
+
+<section class="game" id="g4" hidden>
+ <h2>💱 환율 트레이더 <small>외환의 수요와 공급</small></h2>
+ <div class="hud"></div><div class="stage"></div>
 </section>
 </main>
 <footer>우상향 · 고등학교 경제 · 하양여자고등학교 2학년 경제 · 2026<br><span>cool heads but warm hearts — Alfred Marshall</span></footer><script src="econ.js"></script><script src="games.js"></script></body></html>
