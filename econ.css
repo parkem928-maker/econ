@@ -797,3 +797,74 @@ body.dark .pill{background:var(--cream);border-color:var(--cream)}
 .tybg .gtoast{top:56px}
 @media (max-width:600px){.game .stage.tybg,.game .stage.tybg.tall{height:560px}.ty-panel{left:10px;right:10px;width:auto;top:auto;bottom:86px}}
 @media (max-width:860px){.s-hero{font-size:8.4vw!important;right:4%}}
+
+/* ---------- CEO의 촉 ---------- */
+.game .stage.tall:not(.tybg):not(.civbg){height:auto;min-height:460px;background:#F3EFE4}
+.ceow{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px}
+@media (max-width:700px){.ceow{grid-template-columns:1fr}}
+.ceol .firm{background:#1F2A1A;color:#F3EDE3;border-radius:16px;padding:12px 16px;margin-bottom:10px}
+.ceol .firm small{display:block;font-size:11.5px;color:#C9D2B5}.ceol .firm b{font-size:20px}
+.ceol .paper{margin-bottom:10px;max-width:none}.ceol .paper hr{border:0;border-top:1px dashed #D9CFA8;margin:6px 0}
+.ceom{width:100%;max-width:360px;background:#fff;border-radius:14px;display:block}
+.ceom .shiftD,.ceom .shiftS{animation:shiftx 1.2s cubic-bezier(.2,.8,.2,1) .3s forwards}
+@keyframes shiftx{to{transform:translateX(var(--dx))}}
+.ceor h4{margin:10px 0 6px;font-size:15px}.ceor h4 small{font-weight:400;color:var(--sub);font-size:12px;margin-left:6px}
+.ceor .opts{display:flex;gap:6px;flex-wrap:wrap}
+.games .ceor .opts button{flex:1 1 30%;border-radius:12px;padding:12px 8px;font-size:15px;font-weight:600;background:#fff}
+.games .ceor .opts button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ceor .dec{width:100%;margin-top:14px}.games .ceor .dec:disabled{opacity:.35}
+.hint2{font-size:13px;background:#FFF6D6;border-radius:10px;padding:8px 10px;margin-top:10px}
+.ceol .why{font-size:13.5px;line-height:1.7;background:#fff;border-radius:12px;padding:10px 12px;margin-top:10px}
+.res{border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}.res.good{background:#E3F1DF}.res.bad{background:#F8DDD6}
+.res span{font-weight:700}.res b{font-family:var(--wide);font-stretch:112%;font-size:30px}.res small{font-size:12.5px;color:var(--sub)}
+.ceoc{width:100%;background:#fff;border-radius:12px}.ceor .nx{width:100%;margin-top:12px}
+.gover.ceo .ceoc{max-width:380px}
+/* ---------- 시장 경매사 ---------- */
+.aucw{padding:12px 14px}
+.auct{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}.auct .it{font-weight:800;font-size:18px}.auct .rd{font-size:13px;color:var(--sub)}
+.auct .tm{flex:1;min-width:120px;height:8px;border-radius:4px;background:#E3DDCC;overflow:hidden}.auct .tm i{display:block;height:100%;width:100%;background:#E4683F}
+.aucw .ev{background:#FFF6D6;border-radius:10px;padding:6px 10px;font-size:13.5px;margin-bottom:8px;font-weight:600}
+.aucb{display:grid;grid-template-columns:1fr 150px 1fr;gap:10px;align-items:start}
+@media (max-width:640px){.aucb{grid-template-columns:1fr 1fr}.aucb .mid{grid-column:1/-1;order:-1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px}.aucb .mid .pr{grid-column:1/-1;writing-mode:horizontal-tb!important;height:30px!important;width:100%!important}}
+.aucb h4{margin:0 0 6px;font-size:13.5px}.aucb h4 small{display:block;font-weight:400;font-size:11px;color:var(--sub)}
+.pp{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:6px;background:#fff;border:2px solid #E3DDCC;border-radius:12px;padding:4px 8px;margin-bottom:5px;transition:all .25s;opacity:.55}
+.pp .fc{font-size:22px}.pp b{font-family:var(--wide);font-stretch:112%;font-size:16px}.pp em{font-style:normal;font-size:11.5px;color:var(--sub)}
+.pp.in{opacity:1;border-color:#9BC29A;transform:translateX(0)}.buy .pp.in{transform:translateX(6px)}.sell .pp.in{transform:translateX(-6px)}
+.pp.deal{background:#E3F1DF;border-color:#3E9B5B}.pp.deal em{color:#2E7D46;font-weight:700}
+.pp.angry{background:#F8DDD6;border-color:#E4683F;animation:shk .4s}
+.aucb .mid{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pricebox{background:#1F2A1A;color:#F3EDE3;border-radius:14px;padding:8px 14px;text-align:center;width:100%}.pricebox small{display:block;font-size:11px;color:#C9D2B5}.pricebox b{font-family:var(--wide);font-stretch:112%;font-size:22px}
+.aucb .pr{writing-mode:vertical-lr;direction:rtl;height:200px;width:36px;accent-color:#3E9B5B}
+.cnt{display:flex;flex-direction:column;gap:2px;font-size:13px;text-align:center;border-radius:10px;padding:6px 8px;width:100%}
+.cnt.exd{background:#FBE9E2}.cnt.exs{background:#E6EEF8}.cnt.eq{background:#E3F1DF}
+.games .hammer{width:100%;font-size:16px!important}
+.aucres{margin-top:12px;font-size:14px;line-height:1.7}.aucres>div{background:#fff;border-radius:12px;padding:10px 12px}
+.aucg{display:block;width:100%;max-width:420px;background:#fff;border-radius:12px;margin:8px 0}
+/* ---------- 무역의 시대 (civ) ---------- */
+.game .stage.civbg{height:auto;min-height:520px;background:#F3E6C4}
+.civ2{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;padding:12px}
+@media (max-width:860px){.civ2{grid-template-columns:1fr}}
+.mapw{background:#2E6E96;border-radius:16px;padding:6px;box-shadow:inset 0 0 0 3px #8C6E4A}
+.civmap{display:block;width:100%;height:auto}
+.civmap .nat{cursor:pointer}.civmap .nat:hover circle{stroke:#FFF6B0;stroke-width:3}
+.civmap polygon.me{filter:drop-shadow(0 0 1px #B9A97A)}
+.cpanel{background:rgba(255,255,255,.65);border-radius:16px;padding:12px 14px;font-size:14px}
+.cpanel .yr{font-weight:800;font-size:17px;color:#5A3E12;border-bottom:1px solid #CDB57E;padding-bottom:6px;margin-bottom:8px}
+.cpanel .small{font-size:12.5px;color:#5E5236}
+.pmix3{background:#fff;border-radius:10px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.octb{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:13px;text-align:center;margin:6px 0}.octb th,.octb td{padding:5px;border-bottom:1px solid #EEE7D4}.octb tr.me td{background:#F4F8D4;font-weight:700}
+.natl{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.games .nb{display:grid;grid-template-columns:14px 1fr auto;grid-template-rows:auto auto;column-gap:8px;text-align:left;border-radius:12px;background:#fff;padding:8px 12px}
+.nb i{grid-row:1/3;width:14px;height:14px;border-radius:50%;align-self:center}.nb small{grid-column:2;font-size:12px;color:var(--sub)}.nb em{grid-row:1/3;grid-column:3;align-self:center;font-style:normal;font-size:12.5px;font-weight:700}
+.nb.unk{display:block;background:rgba(255,255,255,.5);border:1px dashed #8C6E4A;border-radius:12px;padding:8px 12px;font-size:13px;color:#5E5236}
+.devl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+@media (max-width:520px){.devl{grid-template-columns:1fr}}
+.games .dv{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;border-radius:14px;background:#fff;padding:10px 8px}
+.dv span{font-size:28px}.dv small{font-size:11.5px;color:var(--sub)}.dv em{font-style:normal;font-size:12px;font-weight:700;margin-top:2px}
+.games .dv:disabled{opacity:.4}
+.techp{background:#fff;border-radius:12px;padding:8px 10px;margin:6px 0}.techp button{margin:2px}
+.cpanel .table select{width:100%;margin-bottom:4px;border-radius:8px;padding:4px;font-family:inherit}
+.cpanel .big{font-family:var(--wide);font-stretch:112%;font-size:34px;font-weight:700;margin:6px 0;color:#5A3E12}
+.cpanel .dtop .mface{width:84px;height:100px}
+.mapw.small{max-width:520px;margin:6px auto}
+.civ2 .mapw{align-self:start}

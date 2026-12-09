@@ -30,73 +30,114 @@ var NEWS=[
 ['원두','커피 전문점 수 급감','D-','원두를 사는 곳 ↓ → 수요 감소'],['한우','사육 두수 증가','S+','공급자 ↑ → 공급 증가']];
 var BIN={'D+':'수요 증가','D-':'수요 감소','S+':'공급 증가','S-':'공급 감소'};
 
+/* =========================================================
+   1. CEO의 촉 — read the news, predict the market, invest
+   ========================================================= */
+var FIRM={'커피':'☕ 커피 전문점 체인','아이스크림':'🍦 아이스크림 회사','전기차':'🚙 전기차 제조사','휘발유차':'🚗 자동차 회사','스마트폰':'📱 스마트폰 제조사','딸기':'🍓 딸기 농업 법인','버터':'🧈 유제품 회사','핫도그 빵':'🌭 제빵 회사','테니스 라켓':'🎾 스포츠용품 회사','마스크':'😷 마스크 제조사','쌀':'🌾 쌀 유통 회사','영화관 팝콘':'🍿 팝콘 납품 회사','택시':'🚕 택시 회사','비행기 표':'✈️ 항공사','우산':'☂️ 우산 회사','자전거':'🚲 자전거 회사','소고기':'🥩 정육 유통 회사','빵':'🥖 베이커리 체인','노트북':'💻 노트북 제조사','금':'🥇 금 거래소','생수':'💧 생수 회사','도넛':'🍩 도넛 체인','휘발유':'⛽ 정유 회사','아파트':'🏢 건설 회사','배추':'🥬 배추 유통 회사','담배':'🚬 담배 회사','캠핑 용품':'🏕️ 캠핑 용품 회사','원두':'🫘 원두 수입 회사','한우':'🐂 한우 농장'};
+var EFF={'D+':[1,1],'D-':[-1,-1],'S+':[-1,1],'S-':[1,-1]};
 INIT.g1=function(){
-  var g=$('#g1'),stage=$('.stage',g),hud=$('.hud',g);stage.innerHTML='<div class="gover"><h3>뉴스 캐처</h3><p>헤드라인이 떨어져요! 바닥에 닿기 전에 <b>맨 아래 카드</b>가 어떤 변화인지 아래 버튼을 눌러 분류하세요.<br>연속으로 맞히면 콤보 점수 · 목숨 3개</p><button class="go" type="button">시작!</button></div>';
-  hud.innerHTML='';$$('.bins button',g).forEach(function(b){b.disabled=true});
+  var g=$('#g1'),stage=$('.stage',g),hud=$('.hud',g);hud.innerHTML='';
+  stage.innerHTML='<div class="gover ceo"><h3>CEO의 촉</h3><p>당신은 투자금 <b>1억 원</b>을 받은 신임 CEO! 분기마다 여러 회사의 경영을 맡아요.<br>뉴스를 보고 <b>가격</b>과 <b>판매량(거래량)</b>이 어떻게 변할지 예측해 <b>가격 전략</b>과 <b>생산 계획</b>을 세우고, 얼마나 걸지 정하세요.<br>예측이 맞으면 수익, 틀리면 손실! 8분기 뒤 회사 가치를 <b>우상향</b>시켜 보세요.</p><button class="go" type="button">취임하기 💼</button></div>';
   $('.go',stage).onclick=start;
   function start(){
-    stage.innerHTML='';var cards=[],score=0,life=3,combo=0,t0=performance.now(),last=0,spawnGap=2600,speed=38,deck=shuffle(NEWS),di=0,alive=true,raf;
-    $$('.bins button',g).forEach(function(b){b.disabled=false;b.onclick=function(){pick(b.dataset.k)}});
-    function hudr(){hud.innerHTML='<span>점수 <b>'+score+'</b></span><span>콤보 <b>'+combo+'</b></span><span>'+'❤️'.repeat(life)+'🤍'.repeat(3-life)+'</span>'}
-    function spawn(){if(di>=deck.length){deck=shuffle(NEWS);di=0}var n=deck[di++],c=document.createElement('div');c.className='ncard';c.innerHTML='<small>['+n[0]+' 시장]</small>'+n[1];
-      var w=stage.clientWidth;c.style.left=(8+Math.random()*Math.max(1,w-200))+'px';stage.appendChild(c);cards.push({el:c,y:-60,n:n})}
-    function front(){var f=null;cards.forEach(function(c){if(!f||c.y>f.y)f=c});cards.forEach(function(c){c.el.classList.toggle('front',c===f)});return f}
-    function pick(k){var f=front();if(!f||!alive)return;cards.splice(cards.indexOf(f),1);
-      if(k===f.n[2]){combo++;var add=10*Math.min(combo,5);score+=add;f.el.classList.add('hit');toast(stage,'+'+add+' '+f.n[3],'good')}
-      else{combo=0;life--;f.el.classList.add('miss');toast(stage,'정답: <b>'+BIN[f.n[2]]+'</b> — '+f.n[3],'bad')}
-      setTimeout(function(){f.el.remove()},400);hudr();if(life<=0)end()}
-    function loop(t){if(!alive)return;var dt=Math.min(50,t-(last||t))/1000;last=t;var H=stage.clientHeight;
-      var el=(t-t0)/1000;speed=38+el*1.6;spawnGap=Math.max(1100,2600-el*28);
-      if(!cards.length||t-loop.ls>spawnGap){spawn();loop.ls=t}
-      cards.slice().forEach(function(c){c.y+=speed*dt;c.el.style.transform='translateY('+c.y+'px)';if(c.y>H-56){cards.splice(cards.indexOf(c),1);c.el.classList.add('miss');setTimeout(function(){c.el.remove()},400);combo=0;life--;toast(stage,'놓쳤어요! 정답: <b>'+BIN[c.n[2]]+'</b> — '+c.n[3],'bad');hudr();if(life<=0)end()}});
-      front();if(alive)raf=requestAnimationFrame(loop)}
-    loop.ls=0;
-    function end(){alive=false;cancelAnimationFrame(raf);$$('.bins button',g).forEach(function(b){b.disabled=true});var r=best('g1',score);
-      var o=document.createElement('div');o.className='gover';o.innerHTML='<h3>게임 끝!</h3><p class="big">'+score+'점</p><p>'+(r.nw?'🎉 새 최고 기록!':'최고 기록 '+r.b+'점')+'</p><p class="tip">💡 상품 <b>자체의 가격</b>이 변하면 곡선 위를 이동(수요량·공급량 변화)! 다른 요인이 변해야 곡선 자체가 이동해요.</p><button class="go" type="button">다시 하기</button>';stage.appendChild(o);$('.go',o).onclick=start;showBest()}
-    hudr();raf=requestAnimationFrame(loop);
-    RUN.g1=function(){alive=false;cancelAnimationFrame(raf)};
+    var cash=10000,hist=[10000],q=0,TOT=8,deck=shuffle(NEWS),di=0,streak=0;
+    // double-news pairs: same market, different curve
+    var byM={};NEWS.forEach(function(n){(byM[n[0]]=byM[n[0]]||[]).push(n)});
+    var pairs=[];Object.keys(byM).forEach(function(m){var a=byM[m];for(var i=0;i<a.length;i++)for(var j=i+1;j<a.length;j++)if(a[i][2][0]!==a[j][2][0])pairs.push([a[i],a[j]])});
+    pairs=shuffle(pairs);var dbl=[3,5,7];
+    function won(v){return (v/10000).toFixed(2).replace(/\.?0+$/,'')+'억 원'}
+    function chart(){var W=300,H=90,mn=Math.min.apply(0,hist)*.92,mx=Math.max.apply(0,hist)*1.05,n=Math.max(TOT,hist.length-1);
+      var pts=hist.map(function(v,i){return (8+i/n*(W-16)).toFixed(1)+','+(H-8-(v-mn)/(mx-mn||1)*(H-16)).toFixed(1)}).join(' ');
+      return '<svg viewBox="0 0 '+W+' '+H+'" class="ceoc"><polyline points="'+pts+'" fill="none" stroke="#56603A" stroke-width="3" stroke-linejoin="round"/>'+hist.map(function(v,i){return '<circle cx="'+(8+i/n*(W-16))+'" cy="'+(H-8-(v-mn)/(mx-mn||1)*(H-16))+'" r="3.5" fill="#fff" stroke="#56603A" stroke-width="2"/>'}).join('')+'</svg>'}
+    function hudr(){hud.innerHTML='<span>📅 <b>'+Math.min(q+1,TOT)+'</b>/'+TOT+'분기</span><span>🏦 회사 가치 <b>'+won(cash)+'</b></span><span>🔥 연속 적중 <b>'+streak+'</b></span>'}
+    function mini(sh,anim){// D & S lines; sh = list of shifts
+      var dD=0,dS=0;sh.forEach(function(k){if(k==='D+')dD+=1.6;if(k==='D-')dD-=1.6;if(k==='S+')dS+=1.6;if(k==='S-')dS-=1.6});
+      var L=function(a,b,c,d,col,w,da,cls){return '<line class="'+(cls||'')+'" x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+col+'" stroke-width="'+w+'" '+(da?'stroke-dasharray="'+da+'"':'')+'/>'};
+      var X=function(x){return 24+x*17},Y=function(y){return 150-y*14};
+      var s='<svg viewBox="0 0 210 170" class="ceom"><path d="M24 6 V150 H204" fill="none" stroke="#1B2230" stroke-width="1.3"/><text x="28" y="12" font-size="10" fill="#5E6577">가격</text><text x="204" y="164" font-size="10" text-anchor="end" fill="#5E6577">수량</text>';
+      s+=L(X(1),Y(9),X(9),Y(1),'#2F7FC8',2.2,anim?'4 3':'')+L(X(1),Y(1),X(9),Y(9),'#E4683F',2.2,anim?'4 3':'');
+      if(anim){var o=dD/1.414,p=-dS/1.414;s+='<g class="shiftD" style="--dx:'+(o*17)+'px">'+L(X(1),Y(9),X(9),Y(1),'#2F7FC8',3)+'</g><g class="shiftS" style="--dx:'+(p*17*-1)+'px">'+L(X(1),Y(1),X(9),Y(9),'#E4683F',3)+'</g>';}
+      return s+'</svg>'}
+    function round(){if(q>=TOT)return end();hudr();
+      var isD=dbl.indexOf(q)>=0&&pairs.length,items;
+      if(isD)items=pairs.pop();else{if(di>=deck.length){deck=shuffle(NEWS);di=0}items=[deck[di++]]}
+      var mkt=items[0][0],firm=FIRM[mkt]||('🏢 '+mkt+' 회사'),sh=items.map(function(n){return n[2]});
+      var dp=0,dq=0;sh.forEach(function(k){dp+=EFF[k][0];dq+=EFF[k][1]});var ansP=dp>0?1:dp<0?-1:0,ansQ=dq>0?1:dq<0?-1:0;
+      var pick={p:null,q:null,bet:.3};
+      stage.innerHTML='<div class="ceow"><div class="ceol"><div class="firm"><small>'+(q+1)+'분기 · 당신이 경영할 회사</small><b>'+firm+'</b></div>'+
+        '<div class="paper">'+items.map(function(n){return '<small>속보 📰</small><b>'+n[1]+'</b>'}).join('<hr>')+'</div>'+mini(sh,false)+'</div>'+
+        '<div class="ceor"><h4>① 가격 전략 <small>시장 가격은 어떻게 될까?</small></h4><div class="opts" data-k="p"><button type="button" data-v="1">📈 가격 인상</button><button type="button" data-v="-1">📉 가격 인하</button>'+(isD?'<button type="button" data-v="0">🤔 판단 보류</button>':'')+'</div>'+
+        '<h4>② 생산 계획 <small>판매량(거래량)은?</small></h4><div class="opts" data-k="q"><button type="button" data-v="1">🏭 생산 확대</button><button type="button" data-v="-1">📦 생산 축소</button>'+(isD?'<button type="button" data-v="0">🤔 판단 보류</button>':'')+'</div>'+
+        '<h4>③ 투자 규모 <small>확신할수록 크게!</small></h4><div class="opts bet"><button type="button" data-b=".1">10%</button><button type="button" data-b=".3" class="on">30%</button><button type="button" data-b=".6">60%</button></div>'+
+        '<button type="button" class="go dec" disabled>결재하기 ✍️</button>'+(isD?'<p class="hint2">⚠️ 이번 분기는 뉴스가 2개! 두 변화의 방향이 반대인 쪽은 크기를 몰라 <b>판단 보류</b>가 정답일 수 있어요.</p>':'')+'</div></div>';
+      $$('.opts[data-k] button',stage).forEach(function(b){b.onclick=function(){var k=b.parentNode.dataset.k;pick[k]=+b.dataset.v;$$('button',b.parentNode).forEach(function(x){x.classList.toggle('on',x===b)});$('.dec',stage).disabled=pick.p===null||pick.q===null}});
+      $$('.bet button',stage).forEach(function(b){b.onclick=function(){pick.bet=+b.dataset.b;$$('.bet button',stage).forEach(function(x){x.classList.toggle('on',x===b)})}});
+      $('.dec',stage).onclick=function(){
+        var okP=pick.p===ansP,okQ=pick.q===ansQ,bet=Math.round(cash*pick.bet),r=okP&&okQ?1:(okP||okQ)?.15:-.6,gain=Math.round(bet*r);
+        if(okP&&okQ){streak++;if(streak>=3)gain=Math.round(gain*1.2)}else streak=0;cash=Math.max(500,cash+gain);hist.push(cash);q++;
+        var lab=function(v,a,b){return v===1?a:v===-1?b:'알 수 없음'};
+        stage.innerHTML='<div class="ceow"><div class="ceol"><div class="firm"><small>시장 결과</small><b>'+firm+'</b></div>'+mini(sh,true)+
+          '<p class="why">'+items.map(function(n){return '📰 '+n[1]+' → <b>'+BIN[n[2]]+'</b> ('+n[3]+')'}).join('<br>')+'<br>➡️ 가격 <b>'+lab(ansP,'상승','하락')+'</b>, 거래량 <b>'+lab(ansQ,'증가','감소')+'</b></p></div>'+
+          '<div class="ceor"><div class="res '+(r>0?'good':'bad')+'"><span>'+(okP&&okQ?'🎯 완벽한 예측!':okP||okQ?'🙂 절반 적중':'💥 예측 실패')+'</span><b>'+(gain>=0?'+':'')+won(gain)+'</b><small>가격 '+(okP?'✅':'❌')+' · 생산 '+(okQ?'✅':'❌')+(streak>=3&&okP&&okQ?' · 🔥 연속 적중 보너스 +20%':'')+'</small></div>'+
+          '<h4>회사 가치 추이</h4>'+chart()+'<button type="button" class="go nx">'+(q<TOT?'다음 분기 →':'최종 결과')+'</button></div></div>';
+        hudr();$('.nx',stage).onclick=round};
+    }
+    function end(){var p=Math.round((cash-10000)),r=best('g1',Math.max(0,cash));
+      var grade=cash>=30000?'🏆 전설의 CEO':cash>=18000?'🥇 우상향 경영인':cash>=11000?'🥈 무난한 경영':'📉 다음엔 촉을 더 세워 봐요';
+      stage.innerHTML='<div class="gover ceo"><h3>임기 종료! '+grade+'</h3>'+chart()+'<p class="big">'+won(cash)+'</p><p>투자금 1억 원 → '+won(cash)+' ('+(p>=0?'+':'')+Math.round(p/100)+'%) · '+(r.nw?'🎉 새 최고 기록!':'최고 '+won(r.b))+'</p><p class="tip">💡 수요 증가 → 가격↑ 거래량↑ · 수요 감소 → 가격↓ 거래량↓<br>공급 증가 → 가격↓ 거래량↑ · 공급 감소 → 가격↑ 거래량↓<br>두 곡선이 함께 움직이면 하나는 <b>알 수 없어요</b>(두 변화의 크기에 달림).</p><button class="go" type="button">다시 취임하기</button></div>';
+      $('.go',stage).onclick=start;showBest()}
+    round();RUN.g1=function(){};
   }
 };
 
 /* =========================================================
-   2. 균형점 사냥 — tap the intersection
+   2. 시장 경매사 — set the price so that buyers and sellers meet
    ========================================================= */
 INIT.g2=function(){
   var g=$('#g2'),stage=$('.stage',g),hud=$('.hud',g);hud.innerHTML='';
-  stage.innerHTML='<div class="gover"><h3>균형점 사냥</h3><p>수요 곡선과 공급 곡선이 나타나면 <b>균형점</b>을 재빨리 콕! 가까울수록, 빠를수록 고득점.<br>후반에는 곡선이 <b>이동</b>해요 — 새 균형점을 찾으세요!</p><button class="go" type="button">시작!</button></div>';
+  stage.innerHTML='<div class="gover auc"><h3>시장 경매사</h3><p>오늘 당신은 시장의 <b>경매사</b>! 사려는 사람(왼쪽)은 각자 <b>낼 수 있는 최고 가격</b>을, 팔려는 사람(오른쪽)은 <b>받아야 하는 최저 가격</b>을 들고 왔어요.<br>가격 손잡이를 움직여 <b>가장 많은 거래</b>가 이루어지는 가격을 찾고 ‘땅땅!’을 누르세요.<br>남는 사람이 생기면 손님들이 화를 내요. 6라운드!</p><button class="go" type="button">경매 시작 🔨</button></div>';
   $('.go',stage).onclick=start;
-  var NS='http://www.w3.org/2000/svg';
+  var timer;RUN.g2=function(){clearInterval(timer)};
   function start(){
-    var round=0,score=0,timer,alive=true,t0,LIM=6000;
-    RUN.g2=function(){alive=false;clearInterval(timer)};
-    next();
-    function next(){if(!alive)return;round++;if(round>8)return end();
-      var W=340,H=260,L=40,B=230,T=14,R=328;
-      // D: p = a - s1 q ; S: p = b + s2 q   in domain 0..10
-      var s1=.5+Math.random()*1.2,s2=.5+Math.random()*1.2,qe=3+Math.random()*4,pe=3+Math.random()*4,a=pe+s1*qe,b=pe-s2*qe,shift=null,a1=a,b1=b;
-      if(round>4){var k=['D+','D-','S+','S-'][Math.random()*4|0],d=1.2+Math.random()*1.2;shift=k;if(k==='D+')a1=a+d;if(k==='D-')a1=a-d;if(k==='S+')b1=b-d;if(k==='S-')b1=b+d}
-      var X=function(q){return L+q/10*(R-L)},Y=function(p){return B-p/10*(B-T)};
-      function line(aa,ss,sign){var pts=[];for(var q=0;q<=10;q+=.05){var p=aa+sign*ss*q;if(p>=0&&p<=10)pts.push(X(q).toFixed(1)+','+Y(p).toFixed(1))}return pts.length>1?'M'+pts[0]+' L'+pts[pts.length-1]:''}
-      var svg='<svg viewBox="0 0 '+W+' '+H+'" class="g2svg"><path d="M'+L+' 8 V'+B+' H334" fill="none" stroke="#1B2230" stroke-width="1.4"/><text x="'+(L-4)+'" y="12" font-size="11" text-anchor="end" fill="#5E6577">가격</text><text x="334" y="248" font-size="11" text-anchor="end" fill="#5E6577">수량</text>';
-      if(shift){svg+='<path d="'+line(a,s1,-1)+'" stroke="#2F7FC8" stroke-width="2" stroke-dasharray="5 4" opacity=".35"/><path d="'+line(b,s2,1)+'" stroke="#E4683F" stroke-width="2" stroke-dasharray="5 4" opacity=".35"/>'}
-      svg+='<path d="'+line(a1,s1,-1)+'" stroke="#2F7FC8" stroke-width="3.2"/><path d="'+line(b1,s2,1)+'" stroke="#E4683F" stroke-width="3.2"/></svg>';
-      var q1=(a1-b1)/(s1+s2),p1=b1+s2*q1;
-      stage.innerHTML='<div class="g2q">'+(shift?'<b class="shift">'+BIN[shift]+'!</b> 새 균형점을 찍으세요':'균형점을 찍으세요')+'<span class="tbar"><i></i></span></div>'+svg;
-      hud.innerHTML='<span>라운드 <b>'+round+'/8</b></span><span>점수 <b>'+score+'</b></span>';
-      var sv=$('svg',stage),bar=$('.tbar i',stage),done=false;t0=performance.now();
-      clearInterval(timer);timer=setInterval(function(){var e=performance.now()-t0;bar.style.width=Math.max(0,100-e/LIM*100)+'%';if(e>LIM&&!done){done=true;clearInterval(timer);reveal(null)}},50);
-      sv.addEventListener('pointerdown',function(ev){if(done)return;done=true;clearInterval(timer);var r=sv.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,py=(ev.clientY-r.top)/r.height*H;reveal({x:px,y:py})});
-      function reveal(p){var ex=X(q1),ey=Y(p1),pts=0,msg;
-        var c=document.createElementNS(NS,'circle');c.setAttribute('cx',ex);c.setAttribute('cy',ey);c.setAttribute('r',7);c.setAttribute('fill','#DCE83A');c.setAttribute('stroke','#1B2230');c.setAttribute('stroke-width','1.6');sv.appendChild(c);
-        if(p){var m=document.createElementNS(NS,'circle');m.setAttribute('cx',p.x);m.setAttribute('cy',p.y);m.setAttribute('r',6);m.setAttribute('fill','none');m.setAttribute('stroke','#1B2230');m.setAttribute('stroke-width','2');sv.appendChild(m);
-          var d=Math.hypot(p.x-ex,p.y-ey),sp=Math.max(0,1-(performance.now()-t0)/LIM);pts=Math.max(0,Math.round((100-d*2.5)*(0.6+0.4*sp)));msg=d<10?'🎯 명중!':d<25?'아깝다!':'빗나감'}
-        else msg='⏰ 시간 초과';
-        score+=pts;var info=shift?(shift[0]==='D'?'수요':'공급')+' 곡선이 '+(shift[1]==='+'?'오른쪽':'왼쪽')+'으로 → 가격 '+(p1>(b+s2*((a-b)/(s1+s2)))?'상승':'하락')+', 거래량 '+(q1>(a-b)/(s1+s2)?'증가':'감소'):'수요량 = 공급량';
-        var o=document.createElement('div');o.className='g2res';o.innerHTML='<b>'+msg+' +'+pts+'</b> <small>'+info+'</small>';stage.appendChild(o);
-        hud.innerHTML='<span>라운드 <b>'+round+'/8</b></span><span>점수 <b>'+score+'</b></span>';
-        setTimeout(next,1500)}
+    var r=0,score=0,TOT=6,ITEMS=[['🍦','아이스크림'],['📱','중고폰'],['🎫','콘서트 표'],['🍓','딸기 한 상자'],['👟','한정판 운동화'],['🥖','빵']];
+    var EV=[null,null,null,{t:'🌡️ 폭염 소식! 사려는 사람들의 지불 의사가 모두 +2만 원',d:2,s:0},{t:'⛽ 원료비 상승! 파는 사람들의 최저 가격이 모두 +2만 원',d:0,s:2},{t:'📣 입소문 + 🏭 새 공장! 지불 의사 +1, 최저 가격 −1',d:1,s:-1}];
+    function next(){r++;if(r>TOT)return end();
+      var it=ITEMS[(r-1)%ITEMS.length],ev=EV[r-1],n=5+Math.min(2,(r/3|0));
+      var base=shuffle([3,4,5,6,7,8,9,10,11,12]).slice(0,n).sort(function(a,b){return b-a});
+      var B=base.map(function(v){return v+(ev?ev.d:0)}),S=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,n).sort(function(a,b){return a-b}).map(function(v){return Math.max(1,v+(ev?ev.s:0))});
+      // best: maximize trades then surplus
+      var bestQ=0,bestSur=0;for(var p=0;p<=16;p+=.5){var qd=B.filter(function(v){return v>=p}).length,qs=S.filter(function(v){return v<=p}).length,qq=Math.min(qd,qs),su=0;for(var k=0;k<qq;k++)su+=B[k]-S[k];if(qq>bestQ||(qq===bestQ&&su>bestSur)){bestQ=qq;bestSur=su}}
+      var P=8,left=15,done=false;
+      stage.innerHTML='<div class="aucw"><div class="auct"><span class="it">'+it[0]+' '+it[1]+' 경매</span><span class="rd">라운드 '+r+'/'+TOT+'</span><span class="tm"><i></i></span></div>'+(ev?'<div class="ev">'+ev.t+'</div>':'')+
+        '<div class="aucb"><div class="side buy"><h4>🙋 사려는 사람 <small>최고 지불 의사</small></h4>'+B.map(function(v,i){return '<div class="pp" data-v="'+v+'"><span class="fc">🧑</span><b>'+v+'만</b><em></em></div>'}).join('')+'</div>'+
+        '<div class="mid"><div class="pricebox"><small>시장 가격</small><b class="pv"></b></div><input type="range" class="pr" min="1" max="15" step="0.5" value="8" orient="vertical"><div class="cnt"><span class="cd"></span><span class="cs"></span></div><button type="button" class="go hammer">🔨 땅땅!</button></div>'+
+        '<div class="side sell"><h4>🙋 팔려는 사람 <small>최저 판매 가격</small></h4>'+S.map(function(v){return '<div class="pp" data-v="'+v+'"><span class="fc">🧑‍🌾</span><b>'+v+'만</b><em></em></div>'}).join('')+'</div></div><div class="aucres"></div></div>';
+      var pr=$('.pr',stage);
+      function upd(){P=+pr.value;$('.pv',stage).textContent=P+'만 원';var qd=0,qs=0;
+        $$('.buy .pp',stage).forEach(function(e){var ok=+e.dataset.v>=P;e.classList.toggle('in',ok);$('em',e).textContent=ok?'살래요!':'비싸요';if(ok)qd++});
+        $$('.sell .pp',stage).forEach(function(e){var ok=+e.dataset.v<=P;e.classList.toggle('in',ok);$('em',e).textContent=ok?'팔래요!':'싸요';if(ok)qs++});
+        $('.cd',stage).innerHTML='수요량 <b>'+qd+'</b>';$('.cs',stage).innerHTML='공급량 <b>'+qs+'</b>';
+        $('.cnt',stage).className='cnt '+(qd>qs?'exd':qs>qd?'exs':'eq')}
+      pr.oninput=upd;upd();
+      hud.innerHTML='<span>🔨 라운드 <b>'+r+'</b>/'+TOT+'</span><span>⭐ 점수 <b>'+score+'</b></span>';
+      clearInterval(timer);timer=setInterval(function(){left-=.1;var t=$('.tm i',stage);if(t)t.style.width=Math.max(0,left/15*100)+'%';if(left<=0&&!done){hammer()}},100);
+      $('.hammer',stage).onclick=hammer;
+      function hammer(){if(done)return;done=true;clearInterval(timer);pr.disabled=true;$('.hammer',stage).disabled=true;
+        var qd=B.filter(function(v){return v>=P}).length,qs=S.filter(function(v){return v<=P}).length,qq=Math.min(qd,qs),cs=0,ps=0;
+        for(var k=0;k<qq;k++){cs+=B[k]-P;ps+=P-S[k]}
+        $$('.buy .pp',stage).forEach(function(e,i){if(i<qq){e.classList.add('deal');$('em',e).textContent='🤝 거래!'}else if(e.classList.contains('in')){e.classList.add('angry');$('em',e).textContent='😠 못 샀어요';$('.fc',e).textContent='😠'}});
+        $$('.sell .pp',stage).forEach(function(e,i){if(i<qq){e.classList.add('deal');$('em',e).textContent='🤝 거래!'}else if(e.classList.contains('in')){e.classList.add('angry');$('em',e).textContent='😠 못 팔았어요';$('.fc',e).textContent='😠'}});
+        var pts=Math.round(qq*20+(cs+ps)*3+(qq===bestQ?30:0)+(qd===qs?20:0)+left*2);score+=pts;
+        var msg=qd===qs?'<b class="ok">🎯 수요량 = 공급량! 시장이 깨끗하게 정리됐어요(균형).</b>':qd>qs?'<b>초과 수요 '+(qd-qs)+'명</b> — 사려는 사람이 남았어요. 가격을 <b>올리면</b> 더 맞출 수 있어요.':'<b>초과 공급 '+(qs-qd)+'명</b> — 팔려는 사람이 남았어요. 가격을 <b>내리면</b> 더 맞출 수 있어요.';
+        $('.aucres',stage).innerHTML='<div>'+msg+'<br>거래 <b>'+qq+'건</b>(최대 '+bestQ+'건) · 소비자 잉여 <b>'+cs+'</b> + 생산자 잉여 <b>'+ps+'</b> = 총잉여 <b>'+(cs+ps)+'</b>만 원 · <b>+'+pts+'점</b></div>'+stepg(B,S,P)+'<button type="button" class="go nx">'+(r<TOT?'다음 경매 →':'결과 보기')+'</button>';
+        hud.innerHTML='<span>🔨 라운드 <b>'+r+'</b>/'+TOT+'</span><span>⭐ 점수 <b>'+score+'</b></span>';$('.nx',stage).onclick=next}
     }
-    function end(){var r=best('g2',score);stage.innerHTML='<div class="gover"><h3>사냥 끝!</h3><p class="big">'+score+'점 <small>/ 800</small></p><p>'+(r.nw?'🎉 새 최고 기록!':'최고 기록 '+r.b+'점')+'</p><button class="go" type="button">다시 하기</button></div>';$('.go',stage).onclick=start;showBest()}
+    function stepg(B,S,P){// step demand & supply curves
+      var W=260,H=130,X=function(q){return 28+q*(W-40)/8},Y=function(p){return H-16-p*(H-26)/16};
+      var d='M'+X(0)+' '+Y(B[0]),s='M'+X(0)+' '+Y(S[0]);B.forEach(function(v,i){d+=' H'+X(i+1)+(i+1<B.length?' V'+Y(B[i+1]):'')});S.forEach(function(v,i){s+=' H'+X(i+1)+(i+1<S.length?' V'+Y(S[i+1]):'')});
+      return '<svg viewBox="0 0 '+W+' '+H+'" class="aucg"><path d="M28 4 V'+(H-16)+' H'+(W-6)+'" fill="none" stroke="#1B2230"/><path d="'+d+'" fill="none" stroke="#2F7FC8" stroke-width="2.5"/><path d="'+s+'" fill="none" stroke="#E4683F" stroke-width="2.5"/><line x1="28" x2="'+(W-6)+'" y1="'+Y(P)+'" y2="'+Y(P)+'" stroke="#3E9B5B" stroke-width="2" stroke-dasharray="4 3"/><text x="'+(W-8)+'" y="'+(Y(P)-4)+'" font-size="10" text-anchor="end" fill="#3E9B5B">정한 가격</text><text x="32" y="12" font-size="10" fill="#2F7FC8">수요(계단)</text><text x="32" y="24" font-size="10" fill="#E4683F">공급(계단)</text><text x="'+(W-6)+'" y="'+(H-3)+'" font-size="10" text-anchor="end" fill="#5E6577">수량</text></svg>'}
+    function end(){clearInterval(timer);var rb=best('g2',score);stage.innerHTML='<div class="gover auc"><h3>경매 끝!</h3><p class="big">'+score+'점</p><p>'+(rb.nw?'🎉 새 최고 기록!':'최고 기록 '+rb.b+'점')+'</p><p class="tip">💡 <b>수요량 = 공급량</b>이 되는 가격(균형 가격)에서 거래가 가장 많이 일어나고, 사회 전체의 잉여도 가장 커요. 가격이 너무 높으면 초과 공급, 너무 낮으면 초과 수요!</p><button class="go" type="button">다시 하기</button></div>';$('.go',stage).onclick=start;showBest()}
+    next();
   }
 };
 
@@ -350,82 +391,127 @@ INIT.g4=function(){
 };
 
 /* =========================================================
-   5. 무역의 시대 — negotiate with AI merchants (diplomacy screen)
+   5. 무역의 시대 — Civilization-style: produce, explore, trade, expand
    ========================================================= */
-// our nation: 30 workers; 1 cloth = 1 worker, 1 rice = 2 workers  (opp. cost: cloth = 1/2 rice)
-// merchant oc = how many rice they think one cloth is worth (their own opportunity cost)
-var MER=[
- {id:'eul',name:'을국 상인 하산',nation:'을국',col:'#3E9B5B',hat:'#E4B33F',oc:1.5,stock:25,greed:.6,pat:3,
-  lines:{hi:'어서 오시오, 먼 나라의 친구여! 우리 을국은 쌀이 넘쳐나지만 옷 만드는 솜씨는 영 서툴지요.',ok:'좋소! 거래 성사요. 우리 백성들이 따뜻한 옷을 입게 되겠군.',cnt:'흠… 그 조건이면 우리가 너무 손해요. 이렇게 하면 어떻소?',bad:'허허, 그건 날강도 아니오? 우리가 직접 옷을 만드는 게 낫겠소!',bye:'오늘은 이만 돌아가겠소. 다음 해에 다시 봅시다.',want:'우리는 옷이 필요하오. 쌀이라면 넉넉히 드릴 수 있소.',lack:'우리 창고에 쌀이 그만큼은 없소.'}},
- {id:'jung',name:'정국 상인 마르코',nation:'정국',col:'#8A4FBF',hat:'#C9483B',oc:2,stock:18,greed:.75,pat:2,
-  lines:{hi:'흥, 바쁜 몸이니 빨리 끝냅시다. 우리 정국은 옷이 귀해서 값을 잘 쳐 주긴 하지.',ok:'좋아, 이번엔 내가 양보하지. 거래 성사!',cnt:'그 정도로는 안 되지. 내 조건은 이거요.',bad:'날 바보로 아는 거요? 시간 낭비군!',bye:'더 할 말 없소. 난 떠나겠소!',want:'옷을 가져오면 쌀을 주지. 단, 싸게는 안 돼.',lack:'내 배에 실린 쌀이 그만큼은 없소.'}},
- {id:'byung',name:'병국 상인 아냐',nation:'병국',col:'#2F7FC8',hat:'#6B7A8F',oc:.5,stock:15,greed:.5,pat:3,
-  lines:{hi:'안녕하세요! 우리 병국도 옷은 잘 만들고 쌀은 어려워요. 그래도 이야기는 해 봐요.',ok:'거래 성사! 고마워요.',cnt:'우리에겐 옷 1벌이 쌀 1/2가마 정도의 가치예요. 이 이상은 어려워요.',bad:'그 조건이면 우리가 직접 옷을 만들래요.',bye:'우리끼리는 서로 얻을 게 별로 없나 봐요. 안녕히!',want:'옷이요? 우리도 옷은 싸게 만들어요…',lack:'쌀이 그만큼은 없어요.'}}];
+var GD={r:{n:'쌀',ic:'🌾'},c:{n:'옷',ic:'👕'},i:{n:'철',ic:'⛏️'}};
+var NATS=[
+ {id:'eul',name:'을국',who:'상인 하산',col:'#3E9B5B',hat:'#E4B33F',c:{r:1,c:3,i:3},stock:{r:22},wants:['c','i'],greed:.55,pat:3,known:true,pos:[6,1],
+  line:{hi:'어서 오시오! 우리 을국은 쌀이 넘치지만 옷과 철은 귀하오.',ok:'좋소, 거래 성사요!',cnt:'흠… 그건 우리가 손해요. 이건 어떻소?',bad:'날강도 같은 제안이군!'}},
+ {id:'jung',name:'정국',who:'상인 아냐',col:'#2F7FC8',hat:'#6B7A8F',c:{r:2,c:1,i:3},stock:{c:20},wants:['r','i'],greed:.5,pat:3,known:true,pos:[5,7],
+  line:{hi:'안녕하세요! 우리도 옷을 잘 만들어요. 그래도 이야기는 해 봐요.',ok:'거래 성사!',cnt:'우리도 기회비용이 같아서… 이 정도가 최선이에요.',bad:'그건 우리가 손해예요.'}},
+ {id:'byung',name:'병국',who:'상인 마르코',col:'#8A4FBF',hat:'#C9483B',c:{r:3,c:3,i:1},stock:{i:22},wants:['c','r'],greed:.62,pat:2,known:false,pos:[11,3],
+  line:{hi:'먼 바다를 건너왔군! 우리 병국은 철광산의 나라. 옷과 쌀은 값을 잘 쳐 주지.',ok:'좋아, 이번엔 양보하지!',cnt:'그 정도로는 안 되지. 내 조건은 이거요.',bad:'시간 낭비군!'}},
+ {id:'mu',name:'무국',who:'상인 소피아',col:'#C8281E',hat:'#2C3A24',c:{r:1.5,c:2.5,i:2},stock:{r:10,i:10},wants:['c'],greed:.5,pat:3,known:false,pos:[12,7],
+  line:{hi:'반가워요, 탐험가님! 우리는 옷이 부족해요. 쌀이나 철과 바꿔요.',ok:'멋진 거래예요!',cnt:'조금만 더 양보해 주세요. 이건 어때요?',bad:'그건 곤란해요.'}}];
 INIT.g5=function(){
   var g=$('#g5'),stage=$('.stage',g),hud=$('.hud',g);hud.innerHTML='';
-  stage.innerHTML='<div class="gover civ"><h3>무역의 시대</h3><p>당신은 <b>우리나라</b>의 지도자! 백성 30명이 일해요. 옷 1벌에 1명, 쌀 1가마에 2명이 필요해요.<br>4년 동안 매년 <b>① 생산</b>을 정하고 <b>② 이웃 나라 상인들과 협상</b>해, 백성이 옷과 쌀을 <b>둘 다 10 이상</b> 넉넉히 누리게 하세요.<br><small>혼자 다 만들면(자급자족) 옷 10·쌀 10 → 매년 20점</small></p><button class="go" type="button">왕좌에 앉기 👑</button></div>';
+  stage.innerHTML='<div class="gover civ"><h3>무역의 시대</h3><p>당신은 작은 섬나라 <b>우리나라</b>의 지도자! 4년 동안 나라를 키워 보세요.<br>매년 <b>① 생산</b> → <b>② 무역</b>(여러 나라 상인과 협상) → <b>③ 발전</b>(도시 건설·기술·탐험) → <b>④ 결산</b>.<br>백성은 🌾쌀·👕옷·⛏️철이 <b>모두</b> 있어야 행복해요. 바다 건너 새 나라를 발견하고 무역로를 넓혀 보세요!</p><button class="go" type="button">왕좌에 앉기 👑</button></div>';
   $('.go',stage).onclick=start;
-  function face(m,mood){var mouth=mood>1?'M-9 9 Q0 16 9 9':mood>0?'M-8 11 H8':'M-9 13 Q0 6 9 13',brow=mood>0?'':'<path d="M-15 -10 L-5 -6 M15 -10 L5 -6" stroke="#1B2230" stroke-width="2.4"/>';
-    return '<svg viewBox="-50 -60 100 120" class="mface"><path d="M-40 60 Q-38 20 0 18 Q38 20 40 60Z" fill="'+m.col+'"/><path d="M-12 22 L0 40 L12 22" fill="#fff" opacity=".7"/><circle r="26" cy="-4" fill="#F2C9A0"/><path d="M-30 -18 Q0 -52 30 -18 Q0 -26 -30 -18Z" fill="'+m.hat+'"/><rect x="-34" y="-21" width="68" height="6" rx="3" fill="'+m.hat+'"/>'+brow+'<circle cx="-9" cy="-2" r="3" fill="#1B2230"/><circle cx="9" cy="-2" r="3" fill="#1B2230"/><path d="'+mouth+'" fill="none" stroke="#1B2230" stroke-width="2.4" stroke-linecap="round"/></svg>'}
+  function face(n,mood){var mouth=mood>1?'M-9 9 Q0 16 9 9':mood>0?'M-8 11 H8':'M-9 13 Q0 6 9 13';
+    return '<svg viewBox="-50 -60 100 120" class="mface"><path d="M-40 60 Q-38 20 0 18 Q38 20 40 60Z" fill="'+n.col+'"/><circle r="26" cy="-4" fill="#F2C9A0"/><path d="M-30 -18 Q0 -52 30 -18 Q0 -26 -30 -18Z" fill="'+n.hat+'"/><rect x="-34" y="-21" width="68" height="6" rx="3" fill="'+n.hat+'"/><circle cx="-9" cy="-2" r="3" fill="#1B2230"/><circle cx="9" cy="-2" r="3" fill="#1B2230"/><path d="'+mouth+'" fill="none" stroke="#1B2230" stroke-width="2.4" stroke-linecap="round"/></svg>'}
   function start(){
-    var year=1,total=0,log=[],rel={eul:0,jung:0,byung:0},st;
-    function prod(){var cl=10;
-      stage.innerHTML='<div class="civwrap"><div class="yr">📜 '+year+'년차 · ① 생산</div><div class="throne"><p>백성 30명을 어디에 배치할까요? <small>옷 1벌 = 1명 · 쌀 1가마 = 2명</small></p>'+
-        '<input type="range" class="labr" min="0" max="30" step="2" value="10"><div class="pmix"><div><span>👕 옷 담당</span><b class="pc"></b></div><div><span>🌾 쌀 담당</span><b class="pr"></b></div></div>'+
-        '<div class="octab"><b>기회비용 메모</b><br>우리나라: 옷 1벌 = 쌀 <b>1/2</b>가마 포기<br>'+MER.map(function(m){return m.nation+' 상인 소문: 옷 1벌을 쌀 '+(m.oc===.5?'1/2':m.oc)+'가마쯤으로 여긴대'}).join('<br>')+'</div>'+
-        '<button class="go" type="button">이대로 생산!</button></div></div>';
-      var r=$('.labr',stage);function u(){var c=+r.value;$('.pc',stage).textContent=c+'명 → 옷 '+c+'벌';$('.pr',stage).textContent=(30-c)+'명 → 쌀 '+(30-c)/2+'가마'}r.oninput=u;u();
-      $('.go',stage).onclick=function(){var c=+r.value;st={cl:c,ri:(30-c)/2,deals:0,met:{}};market()};
-      bar();
-    }
-    function bar(){hud.innerHTML='<span>📜 <b>'+year+'/4</b>년</span>'+(st?'<span>👕 <b>'+st.cl+'</b></span><span>🌾 <b>'+st.ri+'</b></span>':'')+'<span>⭐ <b>'+total+'</b>점</span>'}
-    function market(){bar();
-      stage.innerHTML='<div class="civwrap"><div class="yr">📜 '+year+'년차 · ② 항구의 상인들 <small>(올해 최대 2번 거래)</small></div><div class="port">'+MER.map(function(m){var gone=st.met[m.id]==='gone',done=st.met[m.id]==='deal';
-        return '<button type="button" class="mcard'+(gone||done?' off':'')+'" data-m="'+m.id+'"'+(gone||done||st.deals>=2?' disabled':'')+'>'+face(m,rel[m.id]>0||m.id!=='jung'?2:1)+'<b>'+m.name+'</b><small>'+(done?'✅ 거래 완료':gone?'⛵ 떠남':m.lines.want)+'</small></button>'}).join('')+
-        '</div><div class="store">우리 창고 · 👕 옷 <b>'+st.cl+'</b> · 🌾 쌀 <b>'+st.ri+'</b></div><button type="button" class="go endyr">이번 해 마치기 →</button></div>';
-      $$('.mcard',stage).forEach(function(b){b.onclick=function(){talk(MER.filter(function(m){return m.id===b.dataset.m})[0])}});
-      $('.endyr',stage).onclick=settle;
-    }
-    function talk(m){
-      var pat=m.pat,greed=Math.max(.3,m.greed-rel[m.id]*.1),mood=1+(rel[m.id]>0?1:0),give=Math.min(10,st.cl),get=Math.round(give*.8),said=m.lines.hi,counter=null;
-      function rd(){
-        stage.innerHTML='<div class="civwrap dip"><div class="yr">🤝 '+m.nation+'과의 협상 <small>인내심 '+'●'.repeat(pat)+'○'.repeat(Math.max(0,m.pat-pat))+'</small></div>'+
-        '<div class="dtop">'+face(m,mood)+'<div class="bub"><b>'+m.name+'</b><p>'+said+'</p></div></div>'+
-        '<div class="table"><div class="side"><h4>우리가 줄 것</h4><div class="it">👕 옷 <button type="button" data-d="g-">−</button><b>'+give+'</b><button type="button" data-d="g+">+</button></div><small>창고: 옷 '+st.cl+'</small></div>'+
-        '<div class="swap">⇄<small>옷 1벌 =<br>쌀 '+(give?Math.round(get/give*100)/100:'-')+'</small></div>'+
-        '<div class="side"><h4>상대가 줄 것</h4><div class="it">🌾 쌀 <button type="button" data-d="r-">−</button><b>'+get+'</b><button type="button" data-d="r+">+</button></div><small>상대 창고: 쌀 '+m.stock+'</small></div></div>'+
-        '<div class="dbtn">'+(counter?'<button type="button" class="go acc">상대 제안 수락 (옷 '+counter[0]+' ⇄ 쌀 '+counter[1]+')</button>':'')+'<button type="button" class="go prop">이 조건으로 제안</button><button type="button" class="ask">“얼마면 되겠소?”</button><button type="button" class="leave">협상 끝내기</button></div>'+
-        '<p class="after">거래하면 우리 창고 → 👕 '+(st.cl-give)+' · 🌾 '+(st.ri+get)+'</p></div>';
-        $$('[data-d]',stage).forEach(function(b){b.onclick=function(){var d=b.dataset.d;if(d==='g-')give=Math.max(1,give-1);if(d==='g+')give=Math.min(st.cl,give+1);if(d==='r-')get=Math.max(0,get-1);if(d==='r+')get=get+1;rd()}});
-        $('.prop',stage).onclick=function(){propose(give,get)};
-        $('.ask',stage).onclick=function(){var y=Math.floor(give*(m.oc-greed*(m.oc-.5))*2)/2;y=Math.min(y,m.stock);if(m.oc<=.5){said='솔직히 말하면, 옷 '+give+'벌이면 쌀 '+Math.floor(give*.4*2)/2+'가마가 최선이에요. 우리도 옷 만드는 기회비용이 낮거든요.';counter=[give,Math.floor(give*.4*2)/2]}else{said='옷 '+give+'벌이라면… 쌀 '+y+'가마 주겠소.';counter=[give,y]}rd()};
-        $('.leave',stage).onclick=market;
-        if(counter&&$('.acc',stage))$('.acc',stage).onclick=function(){deal(counter[0],counter[1])};
-      }
-      function propose(x,y){if(x<=0)return;
-        if(y>m.stock){said=m.lines.lack;rd();return}
-        var r=y/x,thr=m.oc-greed*(m.oc-.5);
-        if(m.oc<=.5&&r>.45){pat--;mood=0;said=m.lines.cnt+' <i>(이 상인과는 기회비용이 같아 서로 얻을 게 없어요!)</i>';counter=[x,Math.floor(x*.4*2)/2]}
-        else if(r<=thr+1e-9){deal(x,y);return}
-        else if(r>=m.oc){pat--;mood=0;said=m.lines.bad;counter=null}
-        else{mood=1;greed=Math.max(.25,greed-.12);var cy=Math.min(m.stock,Math.floor(x*(m.oc-greed*(m.oc-.5))*2)/2);counter=[x,cy];said=m.lines.cnt+' 옷 '+x+'벌에 쌀 '+cy+'가마!';}
-        if(pat<=0){said=m.lines.bye;st.met[m.id]='gone';rel[m.id]--;rd();$('.dbtn',stage).innerHTML='<button type="button" class="go" >항구로 돌아가기</button>';$('.dbtn .go',stage).onclick=market;return}
-        rd()}
-      function deal(x,y){st.cl-=x;st.ri+=y;m.stock-=y;st.deals++;st.met[m.id]='deal';var fair=y/x;if(fair<=m.oc&&fair>=.5)rel[m.id]=Math.min(2,rel[m.id]+1);mood=2;said=m.lines.ok;
-        log.push(year+'년: '+m.nation+'에 옷 '+x+' → 쌀 '+y+' (옷 1벌 = 쌀 '+Math.round(fair*100)/100+')');
-        rd();$('.dbtn',stage).innerHTML='<p class="okdeal">✅ 거래 성사! 옷 '+x+'벌 ⇄ 쌀 '+y+'가마 '+(fair>.5?'· 우리 기회비용(1/2)보다 유리한 교역 조건!':'· 음… 직접 만드는 것보다 불리했어요.')+'</p><button type="button" class="go">항구로 돌아가기</button>';$('.dbtn .go',stage).onclick=market;$('.after',stage).remove();bar()}
-      rd();
-    }
-    function settle(){var c=st.cl,r=st.ri,ok=c>=10&&r>=10,pts=ok?c+r:Math.round((c+r)/2);total+=pts;
-      stage.innerHTML='<div class="civwrap"><div class="yr">📜 '+year+'년차 결산</div><div class="throne"><p class="big">👕 '+c+' · 🌾 '+r+'</p><p>'+(ok?(c+r>20?'🎉 백성들이 기뻐해요! 자급자족(20)보다 <b>'+(c+r-20)+'</b>만큼 더 풍요로워졌어요.':'자급자족과 같은 수준이에요. 무역으로 더 나아질 수 있을까요?'):'😠 '+(c<10?'옷':'쌀')+'이 부족해 백성들이 불만이에요! (점수 절반)')+'</p><p>올해 '+pts+'점 · 누적 '+total+'점</p><button class="go" type="button">'+(year<4?'다음 해로 →':'최종 결과 보기')+'</button></div></div>';
-      MER.forEach(function(m){m.stock={eul:25,jung:18,byung:15}[m.id]});
-      $('.go',stage).onclick=function(){if(year<4){year++;st=null;prod()}else end()};bar()}
-    function end(){var rb=best('g5',total),grade=total>=110?'전설의 무역왕 👑':total>=96?'유능한 지도자':total>=80?'자급자족형 지도자':'백성이 떠나는 중…';
-      stage.innerHTML='<div class="gover civ"><h3>4년의 통치 끝</h3><p class="big">'+total+'점 <small>(자급자족만 하면 80점)</small></p><p><b>'+grade+'</b> · '+(rb.nw?'🎉 새 최고 기록!':'최고 '+rb.b+'점')+'</p><ul class="log">'+(log.map(function(l){return '<li>'+l+'</li>'}).join('')||'<li>거래 없음</li>')+'</ul>'+
-      '<p class="tip">💡 우리나라는 옷의 기회비용(쌀 1/2)이 낮으니 <b>옷에 특화</b>하고, 옷을 비싸게 쳐 주는(기회비용이 큰) 을국·정국과 거래하면 이익! 교역 조건이 두 나라 기회비용 <b>사이</b>일 때 양쪽 모두 이득이에요. 병국처럼 기회비용이 같은 나라와는 얻을 게 없어요.</p><button class="go" type="button">다시 통치하기</button></div>';
+    var N=NATS.map(function(n){return {d:n,known:n.known,stock:JSON.parse(JSON.stringify(n.stock)),rel:0,deals:0,pat:n.pat,greed:n.greed}});
+    var st={year:1,phase:'prod',cities:0,tech:{r:1,c:1,i:1},inv:{r:0,c:0,i:0},score:0,log:[],routes:[],done:{city:false,tech:false,ship:false},U:[]};
+    function L(){return 30+8*st.cities}
+    function pc(k){return {r:2,c:1,i:3}[k]/st.tech[k]}
+    function fmt(v){return Math.round(v*10)/10}
+    function U(r,c,i){return Math.round(10*Math.cbrt(Math.max(0,r)*Math.max(0,c)*Math.max(0,i)))}
+    function autarky(){var b=0,l=L();for(var a=0;a<=l;a++)for(var bb=0;a+bb<=l;bb++){var u=U(a/pc('r'),bb/pc('c'),(l-a-bb)/pc('i'));if(u>b)b=u}return b}
+    // ---------- map ----------
+    var R=15,Wd=Math.sqrt(3)*R,COLS=15,ROWS=9;
+    function hx(c,r){return {x:Wd*(c+.5*(r&1))+Wd*.6,y:1.5*R*r+R+2}}
+    function hd(a,b){function cube(c,r){var x=c-(r-(r&1))/2,z=r;return [x,-x-z,z]}var p=cube(a[0],a[1]),q=cube(b[0],b[1]);return Math.max(Math.abs(p[0]-q[0]),Math.abs(p[1]-q[1]),Math.abs(p[2]-q[2]))}
+    var HOME=[2,4];
+    function owner(c,r){if(hd([c,r],HOME)<=1+(st.cities>0?1:0)+(st.cities>2?1:0))return 'me';for(var k=0;k<N.length;k++)if(hd([c,r],N[k].d.pos)<=1)return k;return null}
+    function map(){var s='<svg viewBox="0 0 '+(Wd*(COLS+1)+4)+' '+(1.5*R*ROWS+R+6)+'" class="civmap"><defs><pattern id="wv" width="14" height="8" patternUnits="userSpaceOnUse"><path d="M0 5 q3.5 -3 7 0 t7 0" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/></pattern></defs>';
+      for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){var p=hx(c,r),o=owner(c,r),pts='';for(var k=0;k<6;k++){var a=Math.PI/180*(60*k-30);pts+=(p.x+R*Math.cos(a)).toFixed(1)+','+(p.y+R*Math.sin(a)).toFixed(1)+' '}
+        var fill='#3A7CA5',op=1,cls='';if(o==='me'){fill='#E9D8A6';cls='me'}else if(o!==null){fill=N[o].known?'#D9E4C2':'#2E5F80';cls=N[o].known?'land':'fog'}
+        s+='<polygon points="'+pts+'" fill="'+fill+'" stroke="'+(o===null?'#356F94':'#B9A97A')+'" stroke-width=".8" class="'+cls+'"/>';
+        if(o===null)s+='<polygon points="'+pts+'" fill="url(#wv)"/>';
+        if(o!==null&&o!=='me'&&N[o].known)s+='<polygon points="'+pts+'" fill="'+N[o].d.col+'" opacity=".28"/>'}
+      // routes
+      st.routes.forEach(function(k,ix){var a=hx(HOME[0],HOME[1]),b=hx(N[k].d.pos[0],N[k].d.pos[1]),mx=(a.x+b.x)/2,my=(a.y+b.y)/2-30;
+        s+='<path id="rt'+ix+'" d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" fill="none" stroke="#FFF6B0" stroke-width="2" stroke-dasharray="5 4"/><text font-size="13"><textPath href="#rt'+ix+'" startOffset="0%">⛵<animate attributeName="startOffset" from="0%" to="92%" dur="'+(3+ix)+'s" repeatCount="indefinite"/></textPath></text>'});
+      // capital + cities
+      var h=hx(HOME[0],HOME[1]);s+='<text x="'+h.x+'" y="'+(h.y+5)+'" font-size="16" text-anchor="middle">🏰</text><text x="'+h.x+'" y="'+(h.y+R+12)+'" font-size="10" font-weight="700" text-anchor="middle" fill="#3A2A10">우리나라</text>';
+      [[3,3],[1,5],[3,5]].slice(0,st.cities).forEach(function(cc){var q=hx(cc[0],cc[1]);s+='<text x="'+q.x+'" y="'+(q.y+5)+'" font-size="14" text-anchor="middle">🏘️</text>'});
+      N.forEach(function(n,k){var q=hx(n.d.pos[0],n.d.pos[1]);if(n.known)s+='<g class="nat" data-k="'+k+'"><circle cx="'+q.x+'" cy="'+q.y+'" r="13" fill="'+n.d.col+'" stroke="#fff" stroke-width="2"/><text x="'+q.x+'" y="'+(q.y+4)+'" font-size="12" text-anchor="middle">🏛️</text><text x="'+q.x+'" y="'+(q.y+R+13)+'" font-size="10" font-weight="700" text-anchor="middle" fill="#13324A" stroke="#fff" stroke-width="2.5" paint-order="stroke">'+n.d.name+'</text></g>';
+        else s+='<text x="'+q.x+'" y="'+(q.y+5)+'" font-size="15" text-anchor="middle" fill="#fff" opacity=".7">?</text>'});
+      return s+'</svg>'}
+    function hudr(){var ph={prod:'① 생산',trade:'② 무역',dev:'③ 발전',sum:'④ 결산'}[st.phase];
+      hud.innerHTML='<span>📜 <b>'+st.year+'</b>/4년 · '+ph+'</span><span>👥 노동력 <b>'+L()+'</b></span><span>🌾 <b>'+fmt(st.inv.r)+'</b> 👕 <b>'+fmt(st.inv.c)+'</b> ⛏️ <b>'+fmt(st.inv.i)+'</b></span><span>⭐ <b>'+st.score+'</b>점</span>'}
+    function frame(panel){stage.innerHTML='<div class="civ2"><div class="mapw">'+map()+'</div><div class="cpanel">'+panel+'</div></div>';hudr();
+      $$('.nat',stage).forEach(function(e){e.addEventListener('click',function(){if(st.phase==='trade')talk(+e.dataset.k)})})}
+    // ---------- 1. production ----------
+    function prod(){st.phase='prod';var l=L(),a={r:Math.round(l/3),c:Math.round(l/3)},rows=N.filter(function(n){return n.known});
+      frame('<div class="yr">📜 '+st.year+'년차 · ① 생산</div><p>노동력 <b>'+l+'</b>명을 세 산업에 나누세요. 숫자는 1단위를 만드는 데 필요한 노동력이에요.</p>'+
+        ['r','c'].map(function(k){return '<label class="lsl">'+GD[k].ic+' '+GD[k].n+' 담당 <b class="v'+k+'"></b><input type="range" class="s'+k+'" min="0" max="'+l+'" step="1" value="'+a[k]+'"></label>'}).join('')+
+        '<div class="pmix3"></div><table class="octb"><tr><th>1단위에 드는 노동</th>'+['r','c','i'].map(function(k){return '<th>'+GD[k].ic+'</th>'}).join('')+'</tr><tr class="me"><td>우리나라</td>'+['r','c','i'].map(function(k){return '<td>'+fmt(pc(k))+'</td>'}).join('')+'</tr>'+
+        rows.map(function(n){return '<tr><td>'+n.d.name+'</td>'+['r','c','i'].map(function(k){return '<td>'+n.d.c[k]+'</td>'}).join('')+'</tr>'}).join('')+'</table><p class="small">💡 다른 나라보다 <b>상대적으로</b> 적게 드는(기회비용이 낮은) 재화에 집중하면 무역으로 더 많이 얻을 수 있어요.</p><button class="go nx" type="button">이대로 생산 →</button>');
+      var sr=$('.sr',stage),sc=$('.sc',stage);
+      function u(){var lr=+sr.value,lc=Math.min(+sc.value,l-lr);sc.value=lc;var li=l-lr-lc,o={r:lr/pc('r'),c:lc/pc('c'),i:li/pc('i')};
+        $('.vr',stage).textContent=lr+'명';$('.vc',stage).textContent=lc+'명';$('.pmix3',stage).innerHTML='⛏️ 철 담당 <b>'+li+'명</b> (나머지)<br>생산 예상: 🌾 <b>'+fmt(o.r)+'</b> · 👕 <b>'+fmt(o.c)+'</b> · ⛏️ <b>'+fmt(o.i)+'</b><br><small>자급자족이라면 행복도 '+U(o.r,o.c,o.i)+'</small>';return o}
+      sr.oninput=u;sc.oninput=u;u();
+      $('.nx',stage).onclick=function(){var o=u();st.inv.r+=Math.floor(o.r*2)/2;st.inv.c+=Math.floor(o.c*2)/2;st.inv.i+=Math.floor(o.i*2)/2;trade()}}
+    // ---------- 2. trade ----------
+    function trade(msg){st.phase='trade';frame('<div class="yr">📜 '+st.year+'년차 · ② 무역</div><p>지도에서 <b>나라를 눌러</b> 상인과 협상하세요. 나라마다 1년에 2번까지 거래할 수 있어요.</p>'+(msg?'<p class="okdeal">'+msg+'</p>':'')+
+      '<div class="natl">'+N.map(function(n,k){return n.known?'<button type="button" class="nb" data-k="'+k+'"><i style="background:'+n.d.col+'"></i><b>'+n.d.name+'</b><small>가진 것: '+Object.keys(n.stock).map(function(g){return GD[g].ic+n.stock[g]}).join(' ')+' · 원하는 것: '+n.d.wants.map(function(g){return GD[g].ic}).join('')+'</small><em>'+(n.deals>=2?'✅ 거래 끝':n.pat<=0?'😠 떠남':'협상하기 →')+'</em></button>':'<div class="nb unk">❓ 미지의 바다 — ③ 발전에서 탐험선을 보내 보세요</div>'}).join('')+'</div><button class="go nx" type="button">무역 마치기 → 발전</button>');
+      $$('.nb[data-k]',stage).forEach(function(b){b.onclick=function(){talk(+b.dataset.k)}});$('.nx',stage).onclick=dev}
+    function talk(k){var n=N[k];if(n.deals>=2||n.pat<=0)return;var mood=1,said=n.d.line.hi,counter=null;
+      var give=n.d.wants.filter(function(x){return st.inv[x]>0})[0]||n.d.wants[0],get=Object.keys(n.stock)[0],X=Math.min(6,Math.floor(st.inv[give])),Y=X;
+      function gains(X,Y){var Gp=X*n.d.c[give]-Y*n.d.c[get],Gu=Y*pc(get)-X*pc(give);return [Gp,Gu]}
+      function fair(X){var g=n.greed;return Math.floor(X*(n.d.c[give]*(1-g)+g*pc(give))/(n.d.c[get]*(1-g)+g*pc(get))*2)/2}
+      function rd(){stage.querySelector('.cpanel').innerHTML='<div class="yr">🤝 '+n.d.name+' · '+n.d.who+' <small>인내심 '+'●'.repeat(Math.max(0,n.pat))+'</small></div><div class="dtop">'+face(n.d,mood)+'<div class="bub"><p>'+said+'</p></div></div>'+
+        '<div class="table"><div class="side"><h4>우리가 줄 것</h4><select class="sg">'+n.d.wants.map(function(x){return '<option value="'+x+'"'+(x===give?' selected':'')+'>'+GD[x].ic+' '+GD[x].n+'</option>'}).join('')+'</select><div class="it"><button type="button" data-d="x-">−</button><b>'+X+'</b><button type="button" data-d="x+">+</button></div><small>창고 '+fmt(st.inv[give])+'</small></div>'+
+        '<div class="swap">⇄</div><div class="side"><h4>받을 것</h4><select class="sb">'+Object.keys(n.stock).map(function(x){return '<option value="'+x+'"'+(x===get?' selected':'')+'>'+GD[x].ic+' '+GD[x].n+'</option>'}).join('')+'</select><div class="it"><button type="button" data-d="y-">−</button><b>'+Y+'</b><button type="button" data-d="y+">+</button></div><small>상대 창고 '+n.stock[get]+'</small></div></div>'+
+        '<div class="dbtn">'+(counter?'<button type="button" class="go acc">제안 수락 ('+GD[give].ic+counter[0]+' ⇄ '+GD[get].ic+counter[1]+')</button>':'')+'<button type="button" class="go prop">제안하기</button><button type="button" class="ask">“얼마면 되겠소?”</button><button type="button" class="leave">돌아가기</button></div>'+
+        '<p class="small">💡 우리 기준 가치: '+GD[give].ic+'1 = 노동 '+fmt(pc(give))+' · '+GD[get].ic+'1 = 노동 '+fmt(pc(get))+' → '+GD[give].ic+X+'개를 직접 만들 노동으로 '+GD[get].ic+' <b>'+fmt(X*pc(give)/pc(get))+'</b>개를 만들 수 있어요. 그보다 많이 받으면 이득!</p>';
+        $('.sg',stage).onchange=function(){give=this.value;X=Math.min(X,Math.floor(st.inv[give]));counter=null;rd()};$('.sb',stage).onchange=function(){get=this.value;counter=null;rd()};
+        $$('[data-d]',stage).forEach(function(b){b.onclick=function(){var d=b.dataset.d;if(d==='x-')X=Math.max(1,X-1);if(d==='x+')X=Math.min(Math.floor(st.inv[give]),X+1);if(d==='y-')Y=Math.max(0,Y-1);if(d==='y+')Y=Y+1;rd()}});
+        $('.prop',stage).onclick=function(){propose(X,Y)};$('.leave',stage).onclick=function(){trade()};
+        $('.ask',stage).onclick=function(){var y=Math.min(n.stock[get],fair(X)),gg=gains(X,y);if(gg[0]+gg[1]<=0.01){said=n.d.line.cnt+' '+GD[give].ic+X+' → '+GD[get].ic+Math.max(0,y)+' <i>(우리와 기회비용이 같아서 서로 얻을 게 없어요!)</i>'}else said='음… '+GD[give].ic+X+'개라면 '+GD[get].ic+' '+y+'개 주겠소.';counter=[X,y];rd()};
+        if(counter&&$('.acc',stage))$('.acc',stage).onclick=function(){deal(counter[0],counter[1])}}
+      function propose(X,Y){if(X<1||X>st.inv[give]){said='창고에 그만큼 없어요.';rd();return}if(Y>n.stock[get]){said='우리 창고에 그만큼은 없소.';rd();return}
+        var gg=gains(X,Y),tot=gg[0]+gg[1];
+        if(tot<=0.01){if(gg[0]>0){deal(X,Y,true);return}n.pat--;mood=0;said=n.d.line.bad+' <i>(기회비용이 같은 나라와는 서로 이득을 보기 어려워요)</i>'}
+        else if(gg[0]>=n.greed*tot-1e-9){deal(X,Y);return}
+        else if(gg[0]>0){n.greed=Math.max(.25,n.greed-.1);var y=Math.min(n.stock[get],fair(X));counter=[X,y];mood=1;said=n.d.line.cnt+' '+GD[give].ic+X+' → '+GD[get].ic+y}
+        else{n.pat--;mood=0;said=n.d.line.bad}
+        if(n.pat<=0){said='더 할 말 없소. 올해는 돌아가겠소!';rd();$('.dbtn',stage).innerHTML='<button type="button" class="go">돌아가기</button>';$('.dbtn .go',stage).onclick=function(){trade()};return}rd()}
+      function deal(X,Y,bad){st.inv[give]-=X;st.inv[get]+=Y;n.stock[get]-=Y;n.deals++;var gg=gains(X,Y);if(gg[1]>0&&gg[0]>0)n.rel++;
+        if(st.routes.indexOf(k)<0)st.routes.push(k);st.log.push(st.year+'년: '+n.d.name+'에 '+GD[give].ic+X+' → '+GD[get].ic+Y);
+        trade(bad?'⚠️ '+n.d.name+'와 거래했지만 우리 기준으로는 <b>손해</b>였어요(직접 만드는 편이 나았어요).':'✅ '+n.d.name+'와 거래 성사! '+GD[give].ic+X+' ⇄ '+GD[get].ic+Y+(gg[1]>0?' · 직접 만들 때보다 노동 '+fmt(gg[1])+'명분 이득!':''))}
+      rd()}
+    // ---------- 3. development ----------
+    function dev(){st.phase='dev';var unk=N.filter(function(n){return !n.known});
+      var O=[{k:'city',ic:'🏙️',t:'새 도시 건설',cost:{r:8,i:4},d:'내년부터 노동력 +8명, 영토 확장',ok:st.cities<3},
+             {k:'tech',ic:'🔬',t:'기술 개발',cost:{c:6,i:5},d:'고른 재화의 생산성 +25%',ok:true},
+             {k:'ship',ic:'⛵',t:'탐험선 출항',cost:{c:5},d:unk.length?'미지의 바다에서 새 나라 발견':'더 발견할 나라가 없어요',ok:unk.length>0}];
+      function can(o){return o.ok&&!st.done[o.k]&&Object.keys(o.cost).every(function(g){return st.inv[g]>=o.cost[g]})}
+      frame('<div class="yr">📜 '+st.year+'년차 · ③ 발전</div><p>남은 재화로 나라를 키울 수 있어요(각각 1년에 한 번). 쓰지 않은 재화는 결산 때 백성이 소비해요.</p><div class="devl">'+O.map(function(o){return '<button type="button" class="dv" data-k="'+o.k+'"'+(can(o)?'':' disabled')+'><span>'+o.ic+'</span><b>'+o.t+'</b><small>'+o.d+'</small><em>'+Object.keys(o.cost).map(function(g){return GD[g].ic+o.cost[g]}).join(' ')+(st.done[o.k]?' · 완료':'')+'</em></button>'}).join('')+'</div><div class="techp" hidden>어느 재화의 기술을 개발할까요? '+['r','c','i'].map(function(g){return '<button type="button" data-g="'+g+'">'+GD[g].ic+' '+GD[g].n+'</button>'}).join('')+'</div><button class="go nx" type="button">결산하기 →</button>');
+      $$('.dv',stage).forEach(function(b){b.onclick=function(){var o=O.filter(function(x){return x.k===b.dataset.k})[0];if(!can(o))return;
+        if(o.k==='tech'){$('.techp',stage).hidden=false;$$('.techp button',stage).forEach(function(t){t.onclick=function(){pay(o);st.tech[t.dataset.g]*=1.25;st.done.tech=true;toast(stage,'🔬 '+GD[t.dataset.g].n+' 생산성 +25%! 1단위에 드는 노동이 줄었어요','good');dev()}});return}
+        pay(o);st.done[o.k]=true;
+        if(o.k==='city'){st.cities++;toast(stage,'🏙️ 새 도시 건설! 영토가 넓어지고 내년 노동력이 늘어요','good')}
+        if(o.k==='ship'){var n=unk[0];n.known=true;toast(stage,'⛵ 탐험 성공! <b>'+n.d.name+'</b>을(를) 발견했어요. '+n.d.line.hi,'good')}
+        dev()}});
+      $('.nx',stage).onclick=sum}
+    function pay(o){Object.keys(o.cost).forEach(function(g){st.inv[g]-=o.cost[g]})}
+    // ---------- 4. settlement ----------
+    function sum(){st.phase='sum';var u=U(st.inv.r,st.inv.c,st.inv.i),a=autarky();st.score+=u;st.U.push(u);
+      var miss=['r','c','i'].filter(function(g){return st.inv[g]<=0});
+      frame('<div class="yr">📜 '+st.year+'년차 · ④ 결산</div><p class="big">😊 행복도 '+u+'</p><p>백성이 소비한 것: 🌾 '+fmt(st.inv.r)+' · 👕 '+fmt(st.inv.c)+' · ⛏️ '+fmt(st.inv.i)+'</p>'+
+        (miss.length?'<p class="okdeal" style="color:#C8281E">😢 '+miss.map(function(g){return GD[g].n}).join(', ')+'이(가) 없어 백성이 불행해요! 세 재화가 모두 있어야 해요.</p>':'')+
+        '<p>같은 노동력으로 <b>자급자족</b>했다면 최고 행복도는 <b>'+a+'</b> → '+(u>a?'무역 덕분에 <b class="ok">+'+(u-a)+'</b>!':'아직 무역의 이익을 충분히 얻지 못했어요.')+'</p>'+
+        '<button class="go nx" type="button">'+(st.year<4?(st.year+1)+'년차로 →':'최종 결과')+'</button>');
+      $('.nx',stage).onclick=function(){if(st.year>=4)return end();st.year++;st.inv={r:0,c:0,i:0};st.done={city:false,tech:false,ship:false};
+        N.forEach(function(n){n.deals=0;n.pat=n.d.pat;n.greed=Math.max(.3,n.d.greed-.05*n.rel);Object.keys(n.d.stock).forEach(function(g){n.stock[g]=Math.round(n.d.stock[g]*(1+.1*(st.year-1)))})});prod()}}
+    function end(){var r=best('g5',st.score),known=N.filter(function(n){return n.known}).length,
+      grade=st.score>=420?'👑 위대한 무역 제국':st.score>=330?'🥇 번영하는 해양 국가':st.score>=250?'🥈 성장하는 나라':'🌱 다음엔 더 넓은 바다로';
+      stage.innerHTML='<div class="gover civ sum"><h3>4년의 통치 끝! '+grade+'</h3><div class="mapw small">'+map()+'</div><p class="big">'+st.score+'점</p><p>연도별 행복도 '+st.U.join(' → ')+' · 도시 '+st.cities+'개 · 교류한 나라 '+st.routes.length+'/'+known+' · '+(r.nw?'🎉 새 최고 기록!':'최고 '+r.b+'점')+'</p><ul class="log">'+(st.log.map(function(l){return '<li>'+l+'</li>'}).join('')||'<li>거래 없음</li>')+'</ul>'+
+      '<p class="tip">💡 우리나라는 👕옷의 기회비용이 가장 낮아요. 쌀이 싼 <b>을국</b>, 철이 싼 <b>병국</b>처럼 <b>나라마다 비교 우위가 다르기 때문에</b> 여러 나라와 거래할수록 이익이 커져요. 기회비용이 같은 <b>정국</b>과는 얻을 게 없어요. 교역 조건이 두 나라 기회비용 <b>사이</b>일 때 양쪽 모두 이득!</p><button class="go" type="button">다시 통치하기</button></div>';
       $('.go',stage).onclick=start;showBest()}
-    MER.forEach(function(m){m.stock={eul:25,jung:18,byung:15}[m.id]});
-    st=null;prod();RUN.g5=function(){};
+    prod();RUN.g5=function(){};
   }
 };
 
