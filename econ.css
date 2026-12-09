@@ -868,3 +868,30 @@ body.dark .pill{background:var(--cream);border-color:var(--cream)}
 .cpanel .dtop .mface{width:84px;height:100px}
 .mapw.small{max-width:520px;margin:6px auto}
 .civ2 .mapw{align-self:start}
+
+/* ---------- writable answer fields ---------- */
+.wrw{position:relative;margin:10px 0 14px}
+textarea.wr{display:block;width:100%;box-sizing:border-box;resize:vertical;min-height:52px;font:inherit;font-family:var(--ko);font-size:15px;line-height:1.65;color:var(--ink);
+ background:#FAFAF6;
+ border:1.5px dashed rgba(86,96,58,.45);border-radius:12px;padding:10px 14px;transition:border-color .2s,box-shadow .2s,background-color .2s}
+textarea.wr::placeholder{color:#A3A69A}
+textarea.wr:focus{outline:0;border-style:solid;border-color:var(--moss);background-color:#fff;box-shadow:0 0 0 4px rgba(86,96,58,.13)}
+.wrs{position:absolute;right:10px;bottom:-9px;font-size:11.5px;font-weight:600;color:var(--moss);background:var(--bg);padding:0 7px;border-radius:99px;opacity:0;transform:translateY(3px);transition:.25s}
+.wrs.on{opacity:1;transform:none}
+.content aside.sn .wrw{margin:8px 0 2px}
+.content aside.sn textarea.wr{font-size:13.5px;min-height:44px;padding:7px 10px;border-radius:9px;background-color:#fff}
+.content .sn.tp .bd .wrw textarea{font-family:var(--ko)}
+td.wrc{padding:3px!important;vertical-align:middle}
+textarea.wr.cell{border-radius:8px;min-height:40px;padding:7px 9px;font-size:14px;resize:none;border-width:1px}
+.wall ol{padding-left:22px}
+.wall li{margin:0 0 6px}.wall li p{margin:0;font-weight:500}
+.wall li .wrw{margin:6px 0 16px}
+.wall h2 small{font-weight:400;font-size:13px;color:var(--sub);margin-left:6px}
+.wrbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.wrbar label{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+.wrbar input{font:inherit;font-weight:400;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;width:170px}
+.wrbar input:focus{outline:0;border-color:var(--moss)}
+.wrbar button.pill{cursor:pointer;padding:9px 18px}
+.wrbar small{flex-basis:100%;color:var(--sub);font-size:12.5px}
+@media print{textarea.wr{border:1px solid #999;background:none}.wrbar{display:none}}
+@media (max-width:600px){.wrbar input{width:100%}.wrbar label{flex-basis:100%}.wrbar label input{flex:1}}

@@ -30,5 +30,59 @@
       });
     });
   });
+
+  // ---- writable answer fields ----
+  function grow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
+  var WR=[].slice.call(document.querySelectorAll('textarea.wr'));
+  WR.forEach(function(t){
+    t.value=S.get(t.dataset.key)||''; if(t.value)grow(t);
+    var tm;
+    t.addEventListener('input',function(){
+      grow(t);
+      WR.forEach(function(o){if(o!==t&&o.dataset.key===t.dataset.key){o.value=t.value;grow(o)}});
+      clearTimeout(tm);
+      tm=setTimeout(function(){
+        S.set(t.dataset.key,t.value.trim()?t.value:null);
+        WR.forEach(function(o){if(o.dataset.key!==t.dataset.key)return;var w=o.parentNode.querySelector('.wrs');if(w){w.textContent='저장됨 ✓';w.classList.add('on');clearTimeout(w._t);w._t=setTimeout(function(){w.classList.remove('on')},1400)}});
+      },350);
+    });
+  });
+  window.addEventListener('load',function(){WR.forEach(function(t){if(t.value)grow(t)})});
+  document.querySelectorAll('input.wrname').forEach(function(n){
+    n.value=S.get(n.dataset.key)||'';
+    n.addEventListener('input',function(){S.set(n.dataset.key,n.value.trim()?n.value:null)});
+  });
+  function collect(){
+    var seen={},out=[],name=S.get('wr-name')||'';
+    var title=(document.querySelector('.uhero h2')||document.querySelector('title')).textContent.replace(/\s+/g,' ').trim();
+    out.push('[우상향] '+title+' · 나의 답');
+    if(name)out.push('이름: '+name);
+    out.push('');
+    var n=0;
+    WR.forEach(function(t){
+      if(seen[t.dataset.key])return; seen[t.dataset.key]=1;
+      var v=(S.get(t.dataset.key)||'').trim(); if(!v)return; n++;
+      out.push('Q. '+t.dataset.q); out.push('A. '+v.replace(/\n/g,'\n   ')); out.push('');
+    });
+    return {text:out.join('\n'),n:n,title:title,name:name};
+  }
+  function toast(b,msg){var o=b.textContent;b.textContent=msg;setTimeout(function(){b.textContent=o},1600)}
+  document.querySelectorAll('[data-wr]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var c=collect(); if(!c.n){toast(b,'아직 적은 답이 없어요');return}
+      if(b.dataset.wr==='copy'){
+        var done=function(){toast(b,'복사했어요 ✓')};
+        if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c.text).then(done,function(){fallback(c.text);done()});
+        else{fallback(c.text);done()}
+      }else{
+        var a=document.createElement('a');
+        a.href=URL.createObjectURL(new Blob(['﻿'+c.text],{type:'text/plain;charset=utf-8'}));
+        a.download=('우상향_'+c.title+(c.name?'_'+c.name:'')).replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'_')+'.txt';
+        document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+        toast(b,'저장했어요 ✓');
+      }
+    });
+  });
+  function fallback(txt){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}
   refresh();
 })();
